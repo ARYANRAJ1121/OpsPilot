@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.0 — 2026-09-10
+
+### Observability & gates
+- Optional **Langfuse** tracing (`opspilot[observability]`) around incident runs, gates, and tools
+- **Gate eval suite** — `opspilot eval-gates` for provenance / policy / confidence cases
+- **Pydantic validation** on all tool call parameters before execution
+
+### Deploy
+- Cloud deploy guide for **GCP Cloud Run** and **AWS App Runner / ECS** (`docs/DEPLOY_CLOUD.md`, `deploy/`)
+
 ## 1.0.1 — 2026-08-30
 
 ### Packaging & ops

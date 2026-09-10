@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 from opspilot.eval_harness import run_eval_suite
+from opspilot.gate_eval import run_gate_eval_suite
 from opspilot.graph import resume_incident, run_incident
 from opspilot.schemas import HumanApprovalDecision, IncidentEvent, IncidentSource
 
@@ -66,6 +67,17 @@ def main(argv: list[str] | None = None) -> int:
         help="Print eval report as JSON",
     )
 
+    gate_p = sub.add_parser(
+        "eval-gates",
+        help="Run decision-gating eval suite (provenance / policy / confidence)",
+    )
+    gate_p.add_argument(
+        "--json",
+        action="store_true",
+        dest="as_json",
+        help="Print gate eval report as JSON",
+    )
+
     sub.add_parser("doctor", help="Check free Slack + Groq configuration")
     sub.add_parser(
         "smoke-slack",
@@ -82,6 +94,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_run(args)
     if args.command == "eval":
         return _cmd_eval(args)
+    if args.command == "eval-gates":
+        return _cmd_eval_gates(args)
     if args.command == "doctor":
         return _cmd_doctor()
     if args.command == "smoke-slack":
@@ -125,6 +139,18 @@ def _cmd_eval(args: argparse.Namespace) -> int:
     return 0 if report["failed"] == 0 else 1
 
 
+def _cmd_eval_gates(args: argparse.Namespace) -> int:
+    report = run_gate_eval_suite()
+    if args.as_json:
+        print(json.dumps(report, indent=2, default=str))
+    else:
+        print(f"Gate eval: {report['passed']}/{report['total']} cases passed")
+        for row in report["results"]:
+            mark = "PASS" if row["ok"] else "FAIL"
+            print(f"  [{mark}] {row['name']}: {row['detail']}")
+    return 0 if report["failed"] == 0 else 1
+
+
 def _cmd_doctor() -> int:
     from opspilot import __version__
     from opspilot.config import get_settings
@@ -155,6 +181,7 @@ def _cmd_doctor() -> int:
     print(f"  approval_queue:      {s.approval_queue_path}")
     print(f"  remediation_mode:    {s.remediation_mode}")
     print(f"  trace_dir:           {s.trace_dir}")
+    print(f"  langfuse_active:     {s.langfuse_active}")
     print()
     if not s.llm_active:
         print("  tip: set GROQ_API_KEY for free narrative enrichment")

@@ -1,0 +1,32 @@
+{
+  "ServiceName": "opspilot",
+  "SourceConfiguration": {
+    "ImageRepository": {
+      "ImageIdentifier": "ACCOUNT.dkr.ecr.REGION.amazonaws.com/opspilot:1.1.0",
+      "ImageRepositoryType": "ECR",
+      "ImageConfiguration": {
+        "Port": "8000",
+        "RuntimeEnvironmentVariables": {
+          "OPSPILOT_REMEDIATION_MODE": "simulated",
+          "OPSPILOT_CHECKPOINT_BACKEND": "sqlite",
+          "OPSPILOT_TRACE_DIR": "/tmp/trace_store",
+          "OPSPILOT_CHECKPOINT_PATH": "/tmp/trace_store/checkpoints.sqlite",
+          "OPSPILOT_APPROVAL_QUEUE_PATH": "/tmp/trace_store/pending_approvals.json"
+        }
+      }
+    },
+    "AutoDeploymentsEnabled": false
+  },
+  "InstanceConfiguration": {
+    "Cpu": "0.5 vCPU",
+    "Memory": "1 GB"
+  },
+  "HealthCheckConfiguration": {
+    "Protocol": "HTTP",
+    "Path": "/healthz",
+    "Interval": 10,
+    "Timeout": 5,
+    "HealthyThreshold": 1,
+    "UnhealthyThreshold": 3
+  }
+}

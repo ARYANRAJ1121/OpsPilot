@@ -7,7 +7,7 @@
 [![CI](https://github.com/ARYANRAJ1121/OpsPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/ARYANRAJ1121/OpsPilot/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11+-3776AB?style=flat&logo=python&logoColor=white)](https://python.org)
 [![LangGraph](https://img.shields.io/badge/LangGraph-multi--agent-6B46C1?style=flat)](https://github.com/langchain-ai/langgraph)
-[![Version](https://img.shields.io/badge/version-1.0.1-0ea5e9?style=flat)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.1.0-0ea5e9?style=flat)](./CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22C55E?style=flat)](./LICENSE)
 
 Ingest from Slack · Investigate with specialised agents · Execute only after deterministic safety gates
@@ -75,7 +75,10 @@ flowchart TD
 - **Guardrails** — deterministic checks (+ optional Groq judge)  
 - **Durable HITL** — SQLite LangGraph checkpoints + JSON approval queue (survives restart)  
 - **Approvals UI** — `/approvals` and `/api/approvals` (token-protectable)  
-- **CLI** — `run`, `eval`, `doctor`, `smoke-slack`, `smoke-webhooks`  
+- **CLI** — `run`, `eval`, `eval-gates`, `doctor`, `smoke-slack`, `smoke-webhooks`  
+- **Observability** — JSONL traces + optional Langfuse (`pip install 'opspilot[observability]'`)  
+- **Tool contracts** — Pydantic validation on every tool call  
+- **Cloud deploy** — Docker image for GCP Cloud Run / AWS App Runner (`docs/DEPLOY_CLOUD.md`)  
 - **Offline-first** — full pipeline without any API keys  
 
 ---
@@ -128,6 +131,7 @@ Full walkthrough: **[docs/FREE_SLACK_GROQ.md](./docs/FREE_SLACK_GROQ.md)**
 | `opspilot run "ALERT: …"` | Run one incident end-to-end |
 | `opspilot run --approve / --reject` | Auto-decide when HITL pauses |
 | `opspilot eval` | Offline scenario harness |
+| `opspilot eval-gates` | Provenance / policy / confidence gate suite |
 | `opspilot doctor` | Print config / readiness tips |
 | `opspilot smoke-slack` | Local Slack adapter smoke (no network) |
 | `opspilot smoke-webhooks` | Jira/GitHub/tickets/logs adapter smoke |

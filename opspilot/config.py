@@ -60,6 +60,11 @@ class Settings:
     logs_webhook_secret: str | None
     # Local tunnel only — skips Bolt request signature checks
     slack_skip_request_verification: bool = False
+    # Langfuse (optional observability)
+    langfuse_enabled: bool = True
+    langfuse_public_key: str | None = None
+    langfuse_secret_key: str | None = None
+    langfuse_host: str = "https://cloud.langfuse.com"
 
     @property
     def llm_active(self) -> bool:
@@ -90,6 +95,14 @@ class Settings:
     @property
     def logs_configured(self) -> bool:
         return bool(self.logs_webhook_secret) or not self.webhook_require_signatures
+
+    @property
+    def langfuse_active(self) -> bool:
+        return (
+            self.langfuse_enabled
+            and bool(self.langfuse_public_key)
+            and bool(self.langfuse_secret_key)
+        )
 
 
 def _env_bool(name: str, default: bool) -> bool:
@@ -179,6 +192,13 @@ def get_settings() -> Settings:
         slack_skip_request_verification=_env_bool(
             "OPSPILOT_SLACK_SKIP_REQUEST_VERIFICATION", False
         ),
+        langfuse_enabled=_env_bool("OPSPILOT_LANGFUSE_ENABLED", True),
+        langfuse_public_key=os.getenv("LANGFUSE_PUBLIC_KEY") or None,
+        langfuse_secret_key=os.getenv("LANGFUSE_SECRET_KEY") or None,
+        langfuse_host=os.getenv(
+            "LANGFUSE_HOST", "https://cloud.langfuse.com"
+        ).strip()
+        or "https://cloud.langfuse.com",
     )
 
 

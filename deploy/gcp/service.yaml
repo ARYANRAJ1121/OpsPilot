@@ -1,0 +1,36 @@
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: opspilot
+  annotations:
+    run.googleapis.com/ingress: all
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: "3"
+    spec:
+      containerConcurrency: 40
+      containers:
+        - image: gcr.io/PROJECT_ID/opspilot:1.1.0
+          ports:
+            - containerPort: 8000
+          env:
+            - name: OPSPILOT_REMEDIATION_MODE
+              value: simulated
+            - name: OPSPILOT_CHECKPOINT_BACKEND
+              value: sqlite
+            - name: OPSPILOT_TRACE_DIR
+              value: /tmp/trace_store
+            - name: OPSPILOT_CHECKPOINT_PATH
+              value: /tmp/trace_store/checkpoints.sqlite
+            - name: OPSPILOT_APPROVAL_QUEUE_PATH
+              value: /tmp/trace_store/pending_approvals.json
+          resources:
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          livenessProbe:
+            httpGet:
+              path: /healthz
+            initialDelaySeconds: 5

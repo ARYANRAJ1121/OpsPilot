@@ -57,6 +57,7 @@ from opspilot.schemas import (
     TraceEntry,
 )
 from opspilot.trace_store import write_traces
+from opspilot.tracing import flush_langfuse, trace_span
 
 
 class GraphState(TypedDict, total=False):
@@ -218,7 +219,11 @@ def _provenance_node(state: GraphState) -> dict[str, Any]:
         *state["investigation"].tool_outputs,
         *state["knowledge"].tool_outputs,
     ]
-    provenance = check_provenance(state["planner"], tool_outputs)
+    with trace_span(
+        "gate.provenance",
+        metadata={"proposal_count": len(state["planner"].proposals)},
+    ):
+        provenance = check_provenance(state["planner"], tool_outputs)
     return {
         "provenance": provenance,
         "traces": _trace(
@@ -234,7 +239,11 @@ def _provenance_node(state: GraphState) -> dict[str, Any]:
 def _policy_node(state: GraphState) -> dict[str, Any]:
     t0 = time.monotonic()
     event_id = state["event"].event_id
-    policy = run_policy_engine(state["provenance"], event_id)
+    with trace_span(
+        "gate.policy",
+        metadata={"approved": len(state["provenance"].approved_proposals)},
+    ):
+        policy = run_policy_engine(state["provenance"], event_id)
     return {
         "policy": policy,
         "traces": _trace(
@@ -250,12 +259,16 @@ def _policy_node(state: GraphState) -> dict[str, Any]:
 def _confidence_node(state: GraphState) -> dict[str, Any]:
     t0 = time.monotonic()
     event_id = state["event"].event_id
-    routing = run_confidence_router(
-        event_id=event_id,
-        confidence_score=state["diagnosis"].confidence_score,
-        provenance_result=state["provenance"],
-        policy_result=state["policy"],
-    )
+    with trace_span(
+        "gate.confidence",
+        metadata={"confidence": state["diagnosis"].confidence_score},
+    ):
+        routing = run_confidence_router(
+            event_id=event_id,
+            confidence_score=state["diagnosis"].confidence_score,
+            provenance_result=state["provenance"],
+            policy_result=state["policy"],
+        )
     return {
         "routing": routing,
         "traces": _trace(
@@ -493,13 +506,23 @@ def run_incident(
     """
     thread_id = thread_id or str(uuid4())
     app = _app()
-    state = app.invoke({"event": event, "traces": []}, config=_thread_config(thread_id))
+    with trace_span(
+        "incident.run",
+        metadata={
+            "event_id": str(event.event_id),
+            "source": event.source.value,
+            "thread_id": thread_id,
+        },
+        input={"content": event.content[:500]},
+    ):
+        state = app.invoke({"event": event, "traces": []}, config=_thread_config(thread_id))
     state["thread_id"] = thread_id
 
     if "__interrupt__" in state:
         _register_pending_approval(state)
     elif persist:
         _persist(state)
+    flush_langfuse()
     return state
 
 

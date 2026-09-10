@@ -1,0 +1,45 @@
+{
+  "family": "opspilot",
+  "networkMode": "awsvpc",
+  "requiresCompatibilities": ["FARGATE"],
+  "cpu": "512",
+  "memory": "1024",
+  "runtimePlatform": {
+    "operatingSystemFamily": "LINUX",
+    "cpuArchitecture": "X86_64"
+  },
+  "containerDefinitions": [
+    {
+      "name": "opspilot",
+      "image": "ACCOUNT.dkr.ecr.REGION.amazonaws.com/opspilot:1.1.0",
+      "essential": true,
+      "portMappings": [
+        {
+          "containerPort": 8000,
+          "protocol": "tcp"
+        }
+      ],
+      "environment": [
+        { "name": "OPSPILOT_REMEDIATION_MODE", "value": "simulated" },
+        { "name": "OPSPILOT_CHECKPOINT_BACKEND", "value": "sqlite" },
+        { "name": "OPSPILOT_TRACE_DIR", "value": "/tmp/trace_store" }
+      ],
+      "secrets": [],
+      "healthCheck": {
+        "command": ["CMD-SHELL", "python -c \"import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz')\" || exit 1"],
+        "interval": 30,
+        "timeout": 5,
+        "retries": 3,
+        "startPeriod": 20
+      },
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/opspilot",
+          "awslogs-region": "us-east-1",
+          "awslogs-stream-prefix": "ecs"
+        }
+      }
+    }
+  ]
+}

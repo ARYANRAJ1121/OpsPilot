@@ -12,6 +12,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 COPY pyproject.toml README.md LICENSE ./
 COPY opspilot ./opspilot
 
+# Base image stays lean; add Langfuse with: pip install -e ".[observability]"
 RUN pip install --no-cache-dir -e .
 
 VOLUME ["/data"]

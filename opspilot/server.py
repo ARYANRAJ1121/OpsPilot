@@ -89,6 +89,7 @@ def create_app() -> FastAPI:
                 "checkpoint": s.checkpoint_backend,
                 "remediation_mode": s.remediation_mode,
                 "approval_token_required": bool(s.approval_api_token),
+                "langfuse": s.langfuse_active,
             },
         }
 

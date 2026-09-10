@@ -52,6 +52,7 @@ def client(monkeypatch):
     reset_settings_cache()
     s = _settings()
     monkeypatch.setattr("opspilot.server.get_settings", lambda: s)
+    monkeypatch.setattr("opspilot.approvals_ui.get_settings", lambda: s)
 
     # Avoid real Slack Bolt init requiring tokens during lifespan
     fake_bolt = MagicMock()
