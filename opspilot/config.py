@@ -81,6 +81,12 @@ class Settings:
         return bool(self.slack_bot_token and self.slack_signing_secret)
 
     @property
+    def slack_socket_mode(self) -> bool:
+        """True when Slack can push events over a websocket (no public URL)."""
+        token = (self.slack_app_token or "").strip()
+        return bool(self.slack_bot_token and token.startswith("xapp-"))
+
+    @property
     def jira_configured(self) -> bool:
         return bool(self.jira_webhook_secret) or not self.webhook_require_signatures
 
@@ -132,6 +138,14 @@ def _env_int(name: str, default: int) -> int:
         return default
 
 
+def _env_str(name: str) -> str | None:
+    raw = os.getenv(name)
+    if raw is None:
+        return None
+    value = raw.strip()
+    return value or None
+
+
 def _env_csv(name: str) -> tuple[str, ...]:
     raw = os.getenv(name, "")
     parts = [p.strip() for p in raw.split(",") if p.strip()]
@@ -151,9 +165,9 @@ def get_settings() -> Settings:
             "OPSPILOT_CONFIDENCE_THRESHOLD", 0.7
         ),
         trace_dir=trace_dir,
-        slack_bot_token=os.getenv("SLACK_BOT_TOKEN") or None,
-        slack_signing_secret=os.getenv("SLACK_SIGNING_SECRET") or None,
-        slack_app_token=os.getenv("SLACK_APP_TOKEN") or None,
+        slack_bot_token=_env_str("SLACK_BOT_TOKEN"),
+        slack_signing_secret=_env_str("SLACK_SIGNING_SECRET"),
+        slack_app_token=_env_str("SLACK_APP_TOKEN"),
         slack_allowed_channels=_env_csv("SLACK_ALLOWED_CHANNELS"),
         slack_status_poll_seconds=_env_float("SLACK_STATUS_POLL_SECONDS", 5.0),
         slack_ack_timeout_seconds=_env_float("SLACK_ACK_TIMEOUT_SECONDS", 3.0),
@@ -162,7 +176,7 @@ def get_settings() -> Settings:
         guardrails_llm=_env_bool("OPSPILOT_GUARDRAILS_LLM", False),
         llm_planning=_env_bool("OPSPILOT_LLM_PLANNING", True),
         llm_planning_model=os.getenv(
-            "OPSPILOT_LLM_PLANNING_MODEL", "llama-3.3-70b-versatile"
+            "OPSPILOT_LLM_PLANNING_MODEL", "openai/gpt-oss-20b"
         ),
         jira_webhook_secret=os.getenv("JIRA_WEBHOOK_SECRET") or None,
         github_webhook_secret=os.getenv("GITHUB_WEBHOOK_SECRET") or None,

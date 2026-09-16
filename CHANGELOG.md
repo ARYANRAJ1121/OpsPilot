@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.1 — 2026-09-16
+
+### Slack
+- **Socket Mode** (`SLACK_APP_TOKEN`) so Slack talks to `opspilot serve` with no tunnel
+- **Demo intents** — `need approval`, `delete production`, `escalate`, `flush cache` hit different gated outcomes
+- Distinct Slack cards for auto-execute, HITL, escalate; HITL buttons clear after Approve/Reject
+- `opspilot serve [--tunnel]` and `start.ps1`
+
 ## 1.1.0 — 2026-09-10
 
 ### Observability & gates

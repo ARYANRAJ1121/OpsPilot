@@ -27,7 +27,7 @@ Most “AI ops” demos let a model decide what to run in production. OpsPilot d
 | **HITL** | Interrupt / resume via Slack buttons, web UI, or CLI |
 | **$0 by default** | Simulated / dry-run remediations; no cloud bill required |
 
-**Live path proven:** Slack message → triage → `auto_execute` (e.g. simulated `restart_service`) with confidence scoring.
+**Live path proven:** Slack Socket Mode → triage → auto-execute, HITL buttons, high-risk pause, or escalate — replies change with the alert.
 
 ---
 
@@ -70,12 +70,13 @@ flowchart TD
 ## Features
 
 - **8 agents** — ingestion, router, investigation, knowledge, customer comms, diagnosis, planner, execution  
-- **Ingest** — Slack Events + Interactivity, Jira, GitHub Issues, support tickets, logs/Alertmanager  
+- **Ingest** — Slack Socket Mode (no public URL) or Events API, plus Jira, GitHub, tickets, logs  
+- **Slack outcomes** — same bot, different cards: auto-execute, HITL Approve/Reject, high-risk pause, escalate, cache flush  
 - **Groq** — free-tier enrichment + optional LLM planning (heuristic fallback always available)  
 - **Guardrails** — deterministic checks (+ optional Groq judge)  
 - **Durable HITL** — SQLite LangGraph checkpoints + JSON approval queue (survives restart)  
 - **Approvals UI** — `/approvals` and `/api/approvals` (token-protectable)  
-- **CLI** — `run`, `eval`, `eval-gates`, `doctor`, `smoke-slack`, `smoke-webhooks`  
+- **CLI** — `run`, `eval`, `eval-gates`, `serve`, `doctor`, `smoke-slack`, `smoke-webhooks`  
 - **Observability** — JSONL traces + optional Langfuse (`pip install 'opspilot[observability]'`)  
 - **Tool contracts** — Pydantic validation on every tool call  
 - **Cloud deploy** — Docker image for GCP Cloud Run / AWS App Runner (`docs/DEPLOY_CLOUD.md`)  
@@ -90,9 +91,19 @@ git clone https://github.com/ARYANRAJ1121/OpsPilot.git
 cd OpsPilot
 pip install -e ".[dev]"
 cp .env.example .env          # optional — works offline with empty keys
+```
 
-pytest tests/ -q
-opspilot doctor
+After install, **one command** to talk to Slack (Socket Mode — no Cloudflare URL):
+
+```bash
+# .env: SLACK_BOT_TOKEN, SLACK_SIGNING_SECRET, SLACK_APP_TOKEN=xapp-…
+# Slack app: Socket Mode ON + Event Subscriptions (message.channels, app_mention)
+opspilot serve          # Windows: .\start.ps1
+```
+
+CLI-only (no Slack) is still:
+
+```bash
 opspilot run "ALERT: api-service error rate 18% — p99 latency 4200ms"
 ```
 
@@ -106,19 +117,17 @@ opspilot run --approve "ALERT: api-service error rate 18%"
 
 ### Live Slack ($0)
 
-```bash
-# Terminal 1
-uvicorn opspilot.server:app --host 0.0.0.0 --port 8000
-
-# Terminal 2 — free public URL
-cloudflared tunnel --url http://127.0.0.1:8000
-```
-
-Point Slack **Event Subscriptions** at `/slack/events` and **Interactivity** at `/slack/interactions` on the tunnel host. Invite the bot, then post:
+Enable **Socket Mode** + `SLACK_APP_TOKEN`, then `opspilot serve`. **Different Slack posts hit different outcomes** (replies and gates change):
 
 ```text
 incident: api-service error rate 18%
+incident: need approval — api-service error rate 18%
+incident: delete production api-service
+incident: escalate — unknown blast radius on api-service
+incident: flush cache on api-service
 ```
+
+Auto-execute · HITL buttons · high-risk HITL · escalate · reversible cache flush. Keep `.\start.ps1` running.
 
 Full walkthrough: **[docs/FREE_SLACK_GROQ.md](./docs/FREE_SLACK_GROQ.md)**
 
@@ -132,6 +141,7 @@ Full walkthrough: **[docs/FREE_SLACK_GROQ.md](./docs/FREE_SLACK_GROQ.md)**
 | `opspilot run --approve / --reject` | Auto-decide when HITL pauses |
 | `opspilot eval` | Offline scenario harness |
 | `opspilot eval-gates` | Provenance / policy / confidence gate suite |
+| `opspilot serve` | HTTP + Slack Socket Mode (add `--tunnel` only without xapp token) |
 | `opspilot doctor` | Print config / readiness tips |
 | `opspilot smoke-slack` | Local Slack adapter smoke (no network) |
 | `opspilot smoke-webhooks` | Jira/GitHub/tickets/logs adapter smoke |
@@ -162,7 +172,9 @@ Copy [`.env.example`](./.env.example) → `.env`:
 | Variable | Purpose |
 |----------|---------|
 | `GROQ_API_KEY` | Free narrative enrichment / planning |
+| `OPSPILOT_LLM_PLANNING_MODEL` | Planning model (default `openai/gpt-oss-20b`) |
 | `SLACK_BOT_TOKEN` / `SLACK_SIGNING_SECRET` | Live Slack |
+| `SLACK_APP_TOKEN` | `xapp-…` app-level token — Socket Mode (no tunnel) |
 | `OPSPILOT_APPROVAL_API_TOKEN` | Lock `/approvals` before public tunnels |
 | `OPSPILOT_WEBHOOK_REQUIRE_SIGNATURES` | Reject unsigned webhooks (default `true`) |
 | `OPSPILOT_REMEDIATION_MODE` | `simulated` or `dry_run` |
@@ -184,13 +196,14 @@ opspilot/
 ├── checkpoint.py              # SQLite / memory checkpointer
 ├── approval_queue.py          # Durable pending approvals
 ├── approvals_ui.py            # Web + API approvals
+├── incident_intent.py         # Demo keywords → auto / HITL / escalate
 ├── server.py                  # Unified ingest FastAPI app
-├── cli.py                     # opspilot entrypoint
+├── cli.py                     # opspilot entrypoint (`serve`, eval, …)
 ├── llm.py / llm_planner.py    # Groq enrichment + planning
 ├── guardrails.py              # Input/output checks
 ├── agents/                    # Eight specialised agents
 ├── tools/                     # Simulated registry + executor
-└── integrations/              # slack, jira, github, tickets, logs, signing
+└── integrations/              # slack (Socket Mode + HITL cards), jira, github, …
 tests/                         # Unit + integration + adversarial suites
 docs/                          # Architecture, API, go-live, contributing
 ```

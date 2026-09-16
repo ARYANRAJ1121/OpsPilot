@@ -58,3 +58,32 @@ class TestInvestigationThroughPlanner:
         )
         assert 0.7 <= diagnosis.confidence_score <= 1.0
         assert diagnosis.evidence
+
+    def test_hitl_keyword_lowers_confidence(self) -> None:
+        _, ingestion = _ingested("incident: need approval — api-service error rate 18%")
+        router = run_router(ingestion)
+        diagnosis = run_evidence_diagnosis(
+            run_investigation(ingestion, router),
+            run_knowledge_retrieval(ingestion, router),
+            ingestion_text=ingestion.normalized_body,
+        )
+        assert diagnosis.confidence_score <= 0.45
+
+    def test_delete_keyword_proposes_high_risk(self) -> None:
+        _, ingestion = _ingested("incident: delete production api-service")
+        router = run_router(ingestion)
+        investigation = run_investigation(ingestion, router)
+        knowledge = run_knowledge_retrieval(ingestion, router)
+        diagnosis = run_evidence_diagnosis(investigation, knowledge, ingestion.normalized_body)
+        planner = run_action_planner(ingestion, investigation, knowledge, diagnosis)
+        assert planner.proposals
+        assert planner.proposals[0].tool_name == "delete_resource"
+
+    def test_escalate_keyword_emits_no_proposals(self) -> None:
+        _, ingestion = _ingested("incident: escalate — unknown blast radius")
+        router = run_router(ingestion)
+        investigation = run_investigation(ingestion, router)
+        knowledge = run_knowledge_retrieval(ingestion, router)
+        diagnosis = run_evidence_diagnosis(investigation, knowledge, ingestion.normalized_body)
+        planner = run_action_planner(ingestion, investigation, knowledge, diagnosis)
+        assert planner.proposals == []

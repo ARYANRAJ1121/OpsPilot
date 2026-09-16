@@ -37,6 +37,7 @@ from opspilot.integrations.jira.adapter import handle_jira_webhook
 from opspilot.integrations.logs.adapter import handle_logs_webhook
 from opspilot.integrations.signing import verify_github_signature, verify_jira_signature
 from opspilot.integrations.slack.events import handle_slack_request
+from opspilot.integrations.slack.socket_mode import start_socket_mode, stop_socket_mode
 from opspilot.integrations.slack.webhook import build_bolt_app, get_adapter
 from opspilot.integrations.tickets.adapter import handle_ticket_webhook
 
@@ -51,16 +52,21 @@ async def lifespan(app: FastAPI):
     bolt = build_bolt_app(adapter=get_adapter())
     _handler = AsyncSlackRequestHandler(bolt)
     s = get_settings()
+    socket = await start_socket_mode(bolt, settings=s)
     log.info(
         "opspilot.server_ready",
         slack=s.slack_configured,
+        slack_socket_mode=s.slack_socket_mode,
         jira_secret=bool(s.jira_webhook_secret),
         github_secret=bool(s.github_webhook_secret),
         require_signatures=s.webhook_require_signatures,
         checkpoint=s.checkpoint_backend,
         remediation=s.remediation_mode,
     )
-    yield
+    try:
+        yield
+    finally:
+        await stop_socket_mode(socket)
 
 
 def create_app() -> FastAPI:
@@ -80,6 +86,7 @@ def create_app() -> FastAPI:
             "version": __version__,
             "integrations": {
                 "slack": s.slack_configured,
+                "slack_socket_mode": s.slack_socket_mode,
                 "jira": s.jira_configured,
                 "github": s.github_configured,
                 "tickets": s.tickets_configured,

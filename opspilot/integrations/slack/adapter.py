@@ -16,11 +16,11 @@ from uuid import UUID, uuid4
 
 import structlog
 
-from opspilot.config import Settings, get_settings
-from opspilot.graph import resume_incident, run_incident
-from opspilot.approval_queue import update_metadata as update_approval_metadata
 from opspilot.approval_queue import get_by_event_id as get_durable_pending
 from opspilot.approval_queue import remove_by_thread as remove_durable_pending
+from opspilot.approval_queue import update_metadata as update_approval_metadata
+from opspilot.config import Settings, get_settings
+from opspilot.graph import resume_incident, run_incident
 from opspilot.integrations.slack.models import SlackIncidentContext
 from opspilot.integrations.slack.parsing import (
     extract_channel_tags,
@@ -28,6 +28,15 @@ from opspilot.integrations.slack.parsing import (
     is_incident_message,
 )
 from opspilot.integrations.slack.rate_limit import AsyncRateLimiter, RateLimitError
+from opspilot.integrations.slack.replies import (
+    ack_text,
+    after_human_summary,
+    approval_blocks,
+    approval_prompt_text,
+    customer_followup,
+    final_summary,
+    poll_text,
+)
 from opspilot.schemas import (
     HumanApprovalDecision,
     IncidentEvent,
@@ -76,7 +85,9 @@ class SlackAdapter:
     # Event intake
     # ------------------------------------------------------------------
 
-    async def handle_event(self, event: dict[str, Any], *, team_id: str | None = None) -> dict[str, Any]:
+    async def handle_event(
+        self, event: dict[str, Any], *, team_id: str | None = None
+    ) -> dict[str, Any]:
         """
         Entry point for Slack Events API payloads (message / app_mention).
 
@@ -231,7 +242,9 @@ class SlackAdapter:
             log.warning("slack.thread_history_failed", error=str(exc))
             return []
 
-    async def _fetch_related_messages(self, channel_id: str, *, limit: int = 10) -> list[dict[str, Any]]:
+    async def _fetch_related_messages(
+        self, channel_id: str, *, limit: int = 10
+    ) -> list[dict[str, Any]]:
         try:
             resp = await self._slack_api(
                 "conversations_history",
@@ -299,7 +312,7 @@ class SlackAdapter:
         status_ts = await self.post_status(
             ctx.channel_id,
             ctx.thread_ts or ctx.message_ts,
-            "OpsPilot accepted incident — starting triage…",
+            ack_text(incident.content),
         )
         poller: asyncio.Task[None] | None = None
         if status_ts:
@@ -360,25 +373,23 @@ class SlackAdapter:
             await self.post_approval_prompt(ctx, state, status_ts=status_ts)
             return
 
-        summary = self._format_final_summary(state)
+        summary = final_summary(state)
         await self.post_status(
             ctx.channel_id,
             ctx.thread_ts or ctx.message_ts,
             summary,
             update_ts=status_ts,
         )
+        follow = customer_followup(state)
+        if follow and state.get("execution") is not None:
+            await self.post_status(
+                ctx.channel_id,
+                ctx.thread_ts or ctx.message_ts,
+                follow,
+            )
 
     def _format_final_summary(self, state: dict[str, Any]) -> str:
-        routing = state.get("routing")
-        bits = ["OpsPilot finished."]
-        if routing is not None:
-            bits.append(f"routing=`{routing.routing_decision.value}`")
-            bits.append(f"confidence=`{routing.confidence_score}`")
-        if state.get("execution") is not None:
-            bits.append(f"execution: {state['execution'].summary}")
-        if state.get("escalation") is not None:
-            bits.append(f"escalation: {state['escalation'].reason}")
-        return " ".join(bits)
+        return final_summary(state)
 
     # ------------------------------------------------------------------
     # Live status updates
@@ -391,24 +402,23 @@ class SlackAdapter:
         text: str,
         *,
         update_ts: str | None = None,
+        blocks: list[dict[str, Any]] | None = None,
     ) -> str | None:
         if self.client is None:
             return None
         try:
+            kwargs: dict[str, Any] = {
+                "channel": channel_id,
+                "text": text,
+            }
+            if blocks is not None:
+                kwargs["blocks"] = blocks
             if update_ts:
-                await self._slack_api(
-                    "chat_update",
-                    channel=channel_id,
-                    ts=update_ts,
-                    text=text,
-                )
+                kwargs["ts"] = update_ts
+                await self._slack_api("chat_update", **kwargs)
                 return update_ts
-            resp = await self._slack_api(
-                "chat_postMessage",
-                channel=channel_id,
-                thread_ts=thread_ts,
-                text=text,
-            )
+            kwargs["thread_ts"] = thread_ts
+            resp = await self._slack_api("chat_postMessage", **kwargs)
             return str((resp or {}).get("ts") or "") or None
         except Exception as exc:  # pragma: no cover
             log.warning("slack.status_failed", error=str(exc))
@@ -420,15 +430,17 @@ class SlackAdapter:
         status_ts: str,
         *,
         started_at: float,
-        label: str,
+        label: str = "triaging",
         interval: float | None = None,
     ) -> None:
         interval = interval if interval is not None else self.settings.slack_status_poll_seconds
         try:
+            tick = 0
             while True:
                 await asyncio.sleep(interval)
                 elapsed = int(self._clock() - started_at)
-                text = f"OpsPilot {label}… _(updated {elapsed} seconds ago)_"
+                text = poll_text(elapsed_s=elapsed, tick=tick)
+                tick += 1
                 await self.post_status(channel_id, status_ts, text, update_ts=status_ts)
         except asyncio.CancelledError:
             return
@@ -444,65 +456,19 @@ class SlackAdapter:
         *,
         status_ts: str | None,
     ) -> None:
-        interrupt = state.get("__interrupt__") or []
-        payload = interrupt[0].value if interrupt and hasattr(interrupt[0], "value") else {}
-        context = (payload.get("context_summary") if isinstance(payload, dict) else None) or ""
-        proposals = (payload.get("proposals") if isinstance(payload, dict) else None) or []
-        proposal_lines = "\n".join(
-            f"• `{p.get('tool_name')}` {p.get('parameters')}" for p in proposals
-        ) or "_(no proposals)_"
-
-        text = (
-            f"*OpsPilot needs approval*\n"
-            f"{context[:400]}\n\n"
-            f"*Proposals:*\n{proposal_lines}"
-        )
-        blocks = [
-            {"type": "section", "text": {"type": "mrkdwn", "text": text}},
-            {
-                "type": "actions",
-                "block_id": f"opspilot_approval_{ctx.event_id}",
-                "elements": [
-                    {
-                        "type": "button",
-                        "action_id": "opspilot_approve",
-                        "text": {"type": "plain_text", "text": "Approve"},
-                        "style": "primary",
-                        "value": str(ctx.event_id),
-                    },
-                    {
-                        "type": "button",
-                        "action_id": "opspilot_reject",
-                        "text": {"type": "plain_text", "text": "Reject"},
-                        "style": "danger",
-                        "value": str(ctx.event_id),
-                    },
-                    {
-                        "type": "button",
-                        "action_id": "opspilot_add_context",
-                        "text": {"type": "plain_text", "text": "Add context"},
-                        "value": str(ctx.event_id),
-                    },
-                ],
-            },
-        ]
+        text = approval_prompt_text(state)
+        blocks = approval_blocks(str(ctx.event_id), state)
         if self.client is None:
             return
         try:
-            await self._slack_api(
-                "chat_postMessage",
-                channel=ctx.channel_id,
-                thread_ts=ctx.thread_ts or ctx.message_ts,
-                text="OpsPilot needs approval",
+            # One thread message: replace the triage note with the HITL card.
+            await self.post_status(
+                ctx.channel_id,
+                ctx.thread_ts or ctx.message_ts,
+                text,
+                update_ts=status_ts,
                 blocks=blocks,
             )
-            if status_ts:
-                await self.post_status(
-                    ctx.channel_id,
-                    ctx.thread_ts or ctx.message_ts,
-                    "OpsPilot waiting for human approval…",
-                    update_ts=status_ts,
-                )
         except Exception as exc:  # pragma: no cover
             log.warning("slack.approval_prompt_failed", error=str(exc))
 
@@ -569,13 +535,16 @@ class SlackAdapter:
         )
         _PENDING_APPROVALS.pop(event_id, None)
         remove_durable_pending(str(graph_thread_id))
-        summary = self._format_final_summary(state)
+        summary = after_human_summary(
+            state, decision=decision, reviewer_id=reviewer_id
+        )
         if channel_id and thread_ts:
             await self.post_status(
                 channel_id,
                 thread_ts,
-                f"Reviewer <@{reviewer_id}> chose *{decision.value}*.\n{summary}",
+                summary,
                 update_ts=status_ts,
+                blocks=[],
             )
         return {"status": "ok", "event_id": event_id, "decision": decision.value}
 

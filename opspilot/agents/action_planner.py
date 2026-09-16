@@ -16,6 +16,7 @@ from uuid import UUID
 import structlog
 
 from opspilot.agents._parsing import infer_service_name
+from opspilot.incident_intent import IncidentIntent, detect_incident_intent
 from opspilot.llm import enrich
 from opspilot.llm_planner import plan_actions
 from opspilot.schemas import (
@@ -62,6 +63,17 @@ def run_action_planner(
         for e in diagnosis.evidence
     ]
     available_evidence_ids = [str(t.tool_output_id) for t in all_tool_outputs]
+
+    intent = detect_incident_intent(
+        f"{ingestion.normalized_title} {ingestion.normalized_body}"
+    )
+    if intent is IncidentIntent.ESCALATE:
+        log.info("action_planner.escalate_path")
+        return ActionPlannerOutput(event_id=diagnosis.event_id, proposals=[])
+    if intent in {IncidentIntent.HIGH_RISK_HITL, IncidentIntent.FLUSH_CACHE}:
+        log.info("action_planner.intent_path", intent=intent.value)
+        proposals = _build_intent_proposals(intent, tools, service)
+        return ActionPlannerOutput(event_id=diagnosis.event_id, proposals=proposals)
 
     # Try LLM-driven action planning
     llm_plans = plan_actions(
@@ -168,6 +180,45 @@ def _build_heuristic_proposals(
         )
 
     return proposals
+
+
+def _build_intent_proposals(
+    intent: IncidentIntent,
+    tools: dict[str, ToolOutput],
+    service: str,
+) -> list[ActionProposal]:
+    pods = tools.get("list_pods")
+    metrics = tools.get("read_metrics")
+    runbook = tools.get("search_runbook")
+    refs = _refs(pods, metrics, runbook)
+    if not refs:
+        return []
+    if intent is IncidentIntent.FLUSH_CACHE:
+        return [
+            ActionProposal(
+                tool_name="flush_cache",
+                parameters={"service": service, "cache": "default"},
+                evidence_refs=refs,
+                rationale=_rationale(
+                    f"Cache-path incident on {service}; flush is reversible.",
+                    "flush_cache",
+                ),
+            )
+        ]
+    return [
+        ActionProposal(
+            tool_name="delete_resource",
+            parameters={
+                "resource": f"svc/{service}",
+                "reason": "operator requested destructive action",
+            },
+            evidence_refs=refs,
+            rationale=_rationale(
+                f"High-risk delete requested for {service}; policy requires a human.",
+                "delete_resource",
+            ),
+        )
+    ]
 
 
 def _refs(*tools: ToolOutput | None) -> list[UUID]:

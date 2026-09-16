@@ -180,7 +180,9 @@ def _customer_comm_node(state: GraphState) -> dict[str, Any]:
 def _diagnosis_node(state: GraphState) -> dict[str, Any]:
     t0 = time.monotonic()
     investigation, knowledge = state["investigation"], state["knowledge"]
-    diagnosis = run_evidence_diagnosis(investigation, knowledge)
+    diagnosis = run_evidence_diagnosis(
+        investigation, knowledge, ingestion_text=state["ingestion"].normalized_body
+    )
     return {
         "diagnosis": diagnosis,
         "traces": _trace(

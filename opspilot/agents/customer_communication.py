@@ -27,10 +27,21 @@ def run_customer_communication(
     ingestion: IngestionOutput,
     router: RouterOutput,
 ) -> CustomerCommunicationOutput:
-    fallback = (
-        f"We are investigating a {router.severity.value} incident: "
-        f"{ingestion.normalized_title}. No customer action is required yet."
-    )
+    sev = router.severity.value
+    if sev == "critical":
+        fallback = (
+            "We are aware of a service disruption and are investigating. "
+            "No customer action is required yet."
+        )
+    elif sev == "high":
+        fallback = (
+            "Some requests may be failing. We are investigating and will share "
+            "another update when we know more."
+        )
+    else:
+        fallback = (
+            "We are looking into a possible issue. No customer action is required."
+        )
     message = enrich(
         _COMMS_SYSTEM,
         f"Severity: {router.severity.value}. Incident: {ingestion.normalized_title}.",

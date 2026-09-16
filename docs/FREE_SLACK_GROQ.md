@@ -39,31 +39,44 @@ OPSPILOT_GUARDRAILS_LLM=false
 3. **Install to Workspace** → copy **Bot User OAuth Token** (`xoxb-...`)
 4. **Basic Information** → copy **Signing Secret**
 5. Invite the bot to a channel: `/invite @OpsPilot`
+6. **Socket Mode** (this is how Slack talks to your laptop — no tunnel):
+   - Toggle **Socket Mode** **On**
+   - **Basic Information** → **App-Level Tokens** → Generate Token
+   - Scope: `connections:write`
+   - Copy the `xapp-…` token
 
 `.env`:
 
 ```env
 SLACK_BOT_TOKEN=xoxb-...
 SLACK_SIGNING_SECRET=...
+SLACK_APP_TOKEN=xapp-...
 # Optional: restrict to one channel ID (C…)
 SLACK_ALLOWED_CHANNELS=
 ```
 
-## 3. Run the unified ingest server
+**Event Subscriptions** (no Request URL): enable and subscribe to `message.channels` and `app_mention`. With Socket Mode on, Slack does not need a public HTTPS URL.
 
-One process serves Slack, Jira, and GitHub:
+## 3. Run the agent (keep the window open)
 
 ```bash
-pip install -e ".[dev]"
-uvicorn opspilot.server:app --host 0.0.0.0 --port 8000
+opspilot serve
 ```
 
-Check: http://127.0.0.1:8000/healthz → `{"status":"ok", ...}`
+Then in Slack post:
+
+```text
+incident: api-service error rate 18%
+```
+
+Slack cannot start Python by itself. The process must be running — like a Discord bot. After Socket Mode is set once, you never paste tunnel URLs again.
+
+Check: http://127.0.0.1:8000/healthz → `"slack_socket_mode": true`
 
 | Path | Purpose |
 |------|---------|
-| `POST /slack/events` | Slack Events API |
-| `POST /slack/interactions` | Approve / Reject / Add context |
+| `POST /slack/events` | HTTP Events API (unused in Socket Mode) |
+| `POST /slack/interactions` | HTTP buttons (unused in Socket Mode) |
 | `POST /jira/webhook` | Jira issue / comment webhooks |
 | `POST /github/webhook` | GitHub Issues / issue_comment |
 | `POST /tickets/webhook` | Support-ticket ingest |
@@ -73,35 +86,9 @@ Check: http://127.0.0.1:8000/healthz → `{"status":"ok", ...}`
 | `POST /api/approvals/{thread_id}/decide` | Approve / reject via API |
 | `GET /healthz` | Liveness + integration flags |
 
-(Slack-only still works: `uvicorn opspilot.integrations.slack.webhook:app`)
+## 4. Optional: Cloudflare tunnel (only if you skip Socket Mode)
 
-## 4. Free public URL (Cloudflare Tunnel)
-
-No paid ngrok required.
-
-```bash
-# Install cloudflared: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation/
-cloudflared tunnel --url http://127.0.0.1:8000
-```
-
-Copy the `https://….trycloudflare.com` URL.
-
-## 5. Point Slack at your tunnel
-
-**Event Subscriptions** → Enable → Request URL:
-
-`https://<tunnel>/slack/events`
-
-Subscribe to bot events:
-
-- `message.channels` (and/or `message.groups`)
-- `app_mention`
-
-**Interactivity & Shortcuts** → Enable → Request URL:
-
-`https://<tunnel>/slack/interactions`
-
-Save. Slack should show **Verified**.
+`opspilot serve --tunnel` and paste the `trycloudflare.com` URL into Slack **Event Subscriptions** (`/slack/events`) and **Interactivity** (`/slack/interactions`). The URL changes every run.
 
 ## 6. Optional: Jira webhook
 
@@ -159,16 +146,11 @@ You should see:
 ## 9. Live smoke checklist
 
 ```text
-[ ] opspilot doctor — groq + slack look ready
-[ ] uvicorn opspilot.server:app on :8000
-[ ] GET /healthz returns status ok
-[ ] cloudflared tunnel up
-[ ] Slack Events URL verified
-[ ] Slack Interactivity URL verified
+[ ] Socket Mode ON + SLACK_APP_TOKEN=xapp-… in .env
+[ ] opspilot doctor — slack_socket_mode true
+[ ] opspilot serve (keep running)
+[ ] GET /healthz slack_socket_mode true
 [ ] Post “incident: …” → thread ACK + triage
-[ ] (optional) GitHub issue with “incident” label → 202 then triage in logs
-[ ] (optional) Jira issue with High priority → 202 then triage in logs
-[ ] OPSPILOT_WEBHOOK_REQUIRE_SIGNATURES=true before sharing a public tunnel
 ```
 
 ## 10. Local smoke (no Slack UI)

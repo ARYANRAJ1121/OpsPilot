@@ -13,6 +13,8 @@ INCIDENT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("p0_p1", re.compile(r"\bp[01]\b", re.IGNORECASE)),
     ("outage", re.compile(r"\boutage\b", re.IGNORECASE)),
     ("page", re.compile(r"\bpage(?:d|ing)?\b", re.IGNORECASE)),
+    ("hitl", re.compile(r"\bhitl\b", re.IGNORECASE)),
+    ("need_approval", re.compile(r"need approval", re.IGNORECASE)),
 )
 
 

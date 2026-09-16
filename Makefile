@@ -22,7 +22,7 @@ eval:
 	opspilot eval
 
 serve:
-	uvicorn opspilot.server:app --host 0.0.0.0 --port 8000 --reload
+	opspilot serve --reload
 
 docker-build:
 	docker build -t opspilot:1.0.1 .

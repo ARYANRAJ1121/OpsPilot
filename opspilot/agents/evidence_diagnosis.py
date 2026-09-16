@@ -8,6 +8,7 @@ it cannot change the evidence set or the confidence score.
 
 from __future__ import annotations
 
+from opspilot.incident_intent import IncidentIntent, detect_incident_intent
 from opspilot.llm import enrich
 from opspilot.schemas import (
     Evidence,
@@ -26,6 +27,7 @@ _DIAGNOSIS_SYSTEM = (
 def run_evidence_diagnosis(
     investigation: InvestigationOutput,
     knowledge: KnowledgeRetrievalOutput,
+    ingestion_text: str | None = None,
 ) -> EvidenceAndDiagnosisOutput:
     tool_outputs = [*investigation.tool_outputs, *knowledge.tool_outputs]
     evidence = [Evidence(tool_output_id=t.tool_output_id, summary=_summarize_tool(t)) for t in tool_outputs]
@@ -57,6 +59,11 @@ def run_evidence_diagnosis(
     if knowledge.tool_outputs:
         confidence += 0.15
     confidence = min(confidence, 0.95)
+    intent = detect_incident_intent(ingestion_text or "")
+    if intent is IncidentIntent.REQUIRE_HITL:
+        confidence = min(confidence, 0.45)
+    if intent is IncidentIntent.ESCALATE:
+        confidence = min(confidence, 0.2)
 
     return EvidenceAndDiagnosisOutput(
         event_id=investigation.event_id,

@@ -78,6 +78,23 @@ def main(argv: list[str] | None = None) -> int:
         help="Print gate eval report as JSON",
     )
 
+    serve_p = sub.add_parser(
+        "serve",
+        help="Start the agent. Slack Socket Mode if SLACK_APP_TOKEN is set; --tunnel is optional.",
+    )
+    serve_p.add_argument("--host", default="0.0.0.0", help="Bind host (default: 0.0.0.0)")
+    serve_p.add_argument("--port", type=int, default=8000, help="Bind port (default: 8000)")
+    serve_p.add_argument(
+        "--reload",
+        action="store_true",
+        help="Auto-reload on code changes (local only)",
+    )
+    serve_p.add_argument(
+        "--tunnel",
+        action="store_true",
+        help="Also start cloudflared so Slack can reach this machine",
+    )
+
     sub.add_parser("doctor", help="Check free Slack + Groq configuration")
     sub.add_parser(
         "smoke-slack",
@@ -96,6 +113,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_eval(args)
     if args.command == "eval-gates":
         return _cmd_eval_gates(args)
+    if args.command == "serve":
+        return _cmd_serve(args)
     if args.command == "doctor":
         return _cmd_doctor()
     if args.command == "smoke-slack":
@@ -168,7 +187,9 @@ def _cmd_doctor() -> int:
     print(f"  guardrails_llm:      {s.guardrails_llm}")
     print(f"  slack_bot_token_set: {bool(s.slack_bot_token)}")
     print(f"  slack_signing_set:   {bool(s.slack_signing_secret)}")
+    print(f"  slack_app_token_set: {bool(s.slack_app_token)}")
     print(f"  slack_configured:    {s.slack_configured}")
+    print(f"  slack_socket_mode:   {s.slack_socket_mode}")
     print(f"  allowed_channels:    {s.slack_allowed_channels or '(all)'}")
     print(f"  jira_secret_set:     {bool(s.jira_webhook_secret)}")
     print(f"  github_secret_set:   {bool(s.github_webhook_secret)}")
@@ -187,8 +208,11 @@ def _cmd_doctor() -> int:
         print("  tip: set GROQ_API_KEY for free narrative enrichment")
     if not s.slack_configured:
         print("  tip: set SLACK_BOT_TOKEN + SLACK_SIGNING_SECRET for live Slack")
+    elif not s.slack_socket_mode:
+        print("  tip: set SLACK_APP_TOKEN (xapp-…) and enable Socket Mode in Slack")
+        print("        then `opspilot serve` — post in Slack, no tunnel")
     else:
-        print("  Slack env looks ready")
+        print("  Slack Socket Mode ready — `opspilot serve` then post in Slack")
     if not s.webhook_require_signatures:
         print("  warn: OPSPILOT_WEBHOOK_REQUIRE_SIGNATURES=false")
         print("        OK for local-only; enable before public tunnels")
@@ -214,12 +238,88 @@ def _cmd_doctor() -> int:
         problems.append(f"unknown remediation_mode={s.remediation_mode!r}")
     if s.checkpoint_backend not in {"sqlite", "memory"}:
         problems.append(f"unknown checkpoint_backend={s.checkpoint_backend!r}")
-    print("  unified server: uvicorn opspilot.server:app --host 0.0.0.0 --port 8000")
+    print("  daily Slack:    opspilot serve   (Socket Mode; add --tunnel only if you skip xapp token)")
     print("  approvals UI:   http://127.0.0.1:8000/approvals")
     print("  guide: docs/FREE_SLACK_GROQ.md")
     for p in problems:
         print(f"  error: {p}")
     return 1 if problems else 0
+
+
+def _cmd_serve(args: argparse.Namespace) -> int:
+    """Start FastAPI. Socket Mode Slack if SLACK_APP_TOKEN is set; optional tunnel."""
+    from opspilot.config import get_settings
+
+    settings = get_settings()
+    use_tunnel = args.tunnel
+    if use_tunnel and settings.slack_socket_mode:
+        print("Socket Mode is on — ignoring --tunnel for Slack (not needed).")
+        use_tunnel = False
+    tunnel = _start_tunnel(args.port) if use_tunnel else None
+    print()
+    print(f"OpsPilot listening on http://127.0.0.1:{args.port}")
+    print(f"  health:    http://127.0.0.1:{args.port}/healthz")
+    print(f"  approvals: http://127.0.0.1:{args.port}/approvals")
+    if settings.slack_socket_mode:
+        print("  Slack: Socket Mode connected. Keep this window open, then post:")
+        print("           incident: api-service error rate 18%")
+        print("         No Cloudflare URL. No Slack Request URL updates.")
+    elif use_tunnel:
+        print("  Slack: wait for the https://….trycloudflare.com URL below,")
+        print("         then paste it into Slack Event + Interactivity (once per URL).")
+    else:
+        print("  Slack: add SLACK_APP_TOKEN (xapp-…) for Socket Mode, or pass --tunnel")
+    print("  Ctrl+C to stop")
+    print()
+
+    import uvicorn
+
+    try:
+        uvicorn.run(
+            "opspilot.server:app",
+            host=args.host,
+            port=args.port,
+            reload=args.reload,
+        )
+    except KeyboardInterrupt:
+        pass
+    finally:
+        if tunnel is not None and tunnel.poll() is None:
+            tunnel.terminate()
+    return 0
+
+
+def _start_tunnel(port: int):
+    import shutil
+    import subprocess
+    import threading
+
+    exe = shutil.which("cloudflared")
+    if exe is None:
+        print(
+            "error: --tunnel needs cloudflared on PATH "
+            "(https://developers.cloudflare.com/cloudflare-one/connections/connect-apps/install-and-setup/installation/)",
+            file=sys.stderr,
+        )
+        sys.exit(2)
+
+    proc = subprocess.Popen(
+        [exe, "tunnel", "--url", f"http://127.0.0.1:{port}"],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+    )
+
+    def _pump() -> None:
+        if proc.stdout is None:
+            return
+        for line in proc.stdout:
+            sys.stdout.write(line)
+            sys.stdout.flush()
+
+    threading.Thread(target=_pump, daemon=True).start()
+    print("Starting Cloudflare tunnel (URL appears in a few seconds)…")
+    return proc
 
 
 def _cmd_smoke_slack() -> int:
