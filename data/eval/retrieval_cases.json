@@ -1,0 +1,7 @@
+[
+  {"incident": "api-service CrashLoopBackOff after deployment in production", "relevant_documents": ["runbook:kubernetes_crashloop", "postmortem:INC-002"]},
+  {"incident": "checkout is fucked after deployment with 5xx and latency", "relevant_documents": ["postmortem:INC-001", "incident:checkout-deploy-2026-08"]},
+  {"incident": "payments-api database connection timeout and 503 errors", "relevant_documents": ["runbook:database_connection_pool"]},
+  {"incident": "checkout-api stale cache and retry spike", "relevant_documents": ["runbook:cache_failure", "postmortem:INC-003"]},
+  {"incident": "checkout-api high p99 latency and dependency timeout", "relevant_documents": ["runbook:high_latency"]}
+]

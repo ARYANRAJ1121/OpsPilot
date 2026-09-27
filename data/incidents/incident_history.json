@@ -1,0 +1,18 @@
+[
+  {
+    "id": "incident:checkout-deploy-2026-08",
+    "title": "Checkout 5xx after deployment",
+    "incident": "checkout-api returned 5xx and high latency immediately after deployment v2.8.1",
+    "root_cause": "database connection pool exhaustion introduced in deployment v2.8.1",
+    "resolution": "human-approved rollback to v2.8.0 and pool configuration fix",
+    "metadata": {"service": "checkout-api", "environment": "production", "severity": "sev-1"}
+  },
+  {
+    "id": "incident:api-secret-2026-07",
+    "title": "API CrashLoop after secret change",
+    "incident": "api-service pods entered CrashLoopBackOff after a deployment",
+    "root_cause": "missing database secret reference",
+    "resolution": "restore secret reference and restart only failed pods",
+    "metadata": {"service": "api-service", "environment": "production", "severity": "sev-1"}
+  }
+]

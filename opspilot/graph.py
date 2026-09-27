@@ -33,6 +33,7 @@ from opspilot.agents.knowledge_retrieval import run_knowledge_retrieval
 from opspilot.agents.router import run_router
 from opspilot.approval_queue import PendingApproval, remove_by_thread, upsert_pending
 from opspilot.checkpoint import get_checkpointer, reset_checkpointer
+from opspilot.config import get_settings
 from opspilot.confidence_router import run_confidence_router
 from opspilot.policy_engine import run_policy_engine
 from opspilot.provenance_gate import check_provenance
@@ -86,6 +87,17 @@ def _trace(
     output_snapshot: dict[str, Any],
     t_start: float,
 ) -> list[TraceEntry]:
+    settings = get_settings()
+    input_text = str(input_snapshot)
+    output_text = str(output_snapshot)
+    input_tokens_estimate = max(1, len(input_text.split()))
+    output_tokens_estimate = max(1, len(output_text.split()))
+    retrieved_document_ids = [
+        item.get("document_id")
+        for tool in output_snapshot.get("tool_outputs", [])
+        for item in tool.get("result", {}).get("results", [])
+        if item.get("document_id")
+    ]
     return [
         TraceEntry(
             event_id=event_id,
@@ -93,6 +105,24 @@ def _trace(
             input_snapshot=input_snapshot,
             output_snapshot=output_snapshot,
             latency_ms=(time.monotonic() - t_start) * 1000,
+            extra={
+                "request_id": str(event_id),
+                "model": settings.llm_model if settings.llm_active else "offline-heuristic",
+                "model_version": settings.llm_model if settings.llm_active else "n/a",
+                "prompt_version": settings.prompt_version,
+                "input_tokens": 0,
+                "output_tokens": 0,
+                "total_tokens": 0,
+                "input_tokens_estimate": input_tokens_estimate,
+                "output_tokens_estimate": output_tokens_estimate,
+                "total_tokens_estimate": input_tokens_estimate + output_tokens_estimate,
+                "token_source": "estimated_from_serialized_payload",
+                "estimated_cost_usd": 0.0,
+                "retrieved_document_ids": retrieved_document_ids,
+                "tool_calls": [
+                    tool.get("tool_name") for tool in output_snapshot.get("tool_outputs", [])
+                ],
+            },
         )
     ]
 

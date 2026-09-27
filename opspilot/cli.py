@@ -17,6 +17,7 @@ from typing import Any
 
 from opspilot.eval_harness import run_eval_suite
 from opspilot.gate_eval import run_gate_eval_suite
+from opspilot.retrieval_eval import evaluate_retrieval
 from opspilot.graph import resume_incident, run_incident
 from opspilot.schemas import HumanApprovalDecision, IncidentEvent, IncidentSource
 
@@ -78,6 +79,9 @@ def main(argv: list[str] | None = None) -> int:
         help="Print gate eval report as JSON",
     )
 
+    retrieval_p = sub.add_parser("eval-retrieval", help="Score the local hybrid RAG corpus")
+    retrieval_p.add_argument("--json", action="store_true", dest="as_json")
+
     serve_p = sub.add_parser(
         "serve",
         help="Start the agent. Slack Socket Mode if SLACK_APP_TOKEN is set; --tunnel is optional.",
@@ -113,6 +117,8 @@ def main(argv: list[str] | None = None) -> int:
         return _cmd_eval(args)
     if args.command == "eval-gates":
         return _cmd_eval_gates(args)
+    if args.command == "eval-retrieval":
+        return _cmd_eval_retrieval(args)
     if args.command == "serve":
         return _cmd_serve(args)
     if args.command == "doctor":
@@ -168,6 +174,17 @@ def _cmd_eval_gates(args: argparse.Namespace) -> int:
             mark = "PASS" if row["ok"] else "FAIL"
             print(f"  [{mark}] {row['name']}: {row['detail']}")
     return 0 if report["failed"] == 0 else 1
+
+
+def _cmd_eval_retrieval(args: argparse.Namespace) -> int:
+    report = evaluate_retrieval()
+    if args.as_json:
+        print(json.dumps(report, indent=2))
+    else:
+        print("Retrieval eval")
+        for metric, value in report.items():
+            print(f"  {metric}: {value}")
+    return 0
 
 
 def _cmd_doctor() -> int:

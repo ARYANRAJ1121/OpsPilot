@@ -76,11 +76,36 @@ flowchart TD
 - **Guardrails** — deterministic checks (+ optional Groq judge)  
 - **Durable HITL** — SQLite LangGraph checkpoints + JSON approval queue (survives restart)  
 - **Approvals UI** — `/approvals` and `/api/approvals` (token-protectable)  
-- **CLI** — `run`, `eval`, `eval-gates`, `serve`, `doctor`, `smoke-slack`, `smoke-webhooks`  
+- **CLI** — `run`, `eval`, `eval-gates`, `eval-retrieval`, `serve`, `doctor`, `smoke-slack`, `smoke-webhooks`
 - **Observability** — JSONL traces + optional Langfuse (`pip install 'opspilot[observability]'`)  
 - **Tool contracts** — Pydantic validation on every tool call  
 - **Cloud deploy** — Docker image for GCP Cloud Run / AWS App Runner (`docs/DEPLOY_CLOUD.md`)  
 - **Offline-first** — full pipeline without any API keys  
+
+---
+
+## Retrieval and evaluation
+
+The knowledge agent uses local hybrid RAG, replacing the former simulated runbook lookup.
+It indexes `data/runbooks`, `data/postmortems`, incident history, and deployment history;
+rewrites informal alerts into SRE-oriented searches; fuses BM25 and semantic vector results;
+then reranks top evidence. Document and chunk IDs flow into the evidence graph, hypotheses,
+provenance gate, and JSONL traces.
+
+```bash
+# Optional local sentence-transformer and Qdrant dependencies
+pip install -e ".[dev,rag]"
+
+# Score Recall@K, Precision@K, MRR, and NDCG against labelled cases
+opspilot eval-retrieval
+
+# Recreate the checked-in 100-case incident benchmark
+python scripts/generate_benchmark.py
+```
+
+The default local fallback remains deterministic and dependency-free. If a cached
+`sentence-transformers` model is present it is used automatically; retrieval failure never
+prevents the deterministic safety gates from running.
 
 ---
 

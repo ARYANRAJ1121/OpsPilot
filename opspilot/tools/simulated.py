@@ -92,22 +92,41 @@ def _get_config(params: dict[str, Any]) -> dict[str, Any]:
 
 def _search_runbook(params: dict[str, Any]) -> dict[str, Any]:
     query = params.get("query", "")
-    return {
-        "query": query,
-        "results": [
-            {
-                "title": "Service Recovery Runbook",
-                "url": "https://wiki.internal/runbooks/service-recovery",
-                "relevance": 0.91,
-                "steps": [
-                    "Check pod restart count",
-                    "Inspect logs for OOM or connection errors",
-                    "Restart affected pods if restarts < 10",
-                    "Escalate to on-call if issue persists > 15 min",
-                ],
-            }
+    q_lower = query.lower()
+
+    # Always present: a generic low-relevance result
+    generic = {
+        "title": "General Incident Triage Guide",
+        "url": "https://wiki.internal/runbooks/general-triage",
+        "relevance": 0.35,
+        "steps": [
+            "Identify affected services from alert",
+            "Check monitoring dashboards",
+            "Engage on-call if needed",
         ],
     }
+
+    # High-relevance result — only surfaces when query mentions specific keywords
+    specific_keywords = {"pod", "restart", "crash", "crashloop", "oom", "error rate", "latency"}
+    has_specific = any(kw in q_lower for kw in specific_keywords)
+
+    specific = {
+        "title": "Service Recovery Runbook",
+        "url": "https://wiki.internal/runbooks/service-recovery",
+        "relevance": 0.91,
+        "steps": [
+            "Check pod restart count",
+            "Inspect logs for OOM or connection errors",
+            "Restart affected pods if restarts < 10",
+            "Escalate to on-call if issue persists > 15 min",
+        ],
+    }
+
+    results = [generic]
+    if has_specific:
+        results = [specific, generic]
+
+    return {"query": query, "results": results}
 
 
 def _get_deployment_status(params: dict[str, Any]) -> dict[str, Any]:

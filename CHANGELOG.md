@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.0 — 2026-09-27
+
+### Knowledge and evaluation
+- Real local hybrid RAG across runbooks, postmortems, deployment history, and incidents
+- Query rewriting, metadata filters, BM25/vector rank fusion, reranking, and citable chunk IDs
+- Evidence graph fields plus verified diagnosis hypotheses
+- Retrieval evaluation (Recall@K, Precision@K, MRR, NDCG) and a generated 100-case benchmark
+- Trace metadata for request/model/prompt version, tool calls, document IDs, tokens, and cost
+
 ## 1.1.1 — 2026-09-16
 
 ### Slack

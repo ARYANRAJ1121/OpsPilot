@@ -17,11 +17,14 @@ def _ephemeral_persistence(monkeypatch: pytest.MonkeyPatch, tmp_path):
     from opspilot.approval_queue import clear_queue
     from opspilot.config import reset_settings_cache
     from opspilot.graph import reset_graph_app
+    from opspilot.rag import reset_retriever_cache
 
     reset_settings_cache()
     reset_graph_app()
+    reset_retriever_cache()
     clear_queue()
     yield
     clear_queue()
     reset_graph_app()
+    reset_retriever_cache()
     reset_settings_cache()

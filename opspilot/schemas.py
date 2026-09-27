@@ -10,7 +10,7 @@ No logic lives here — pure data contracts.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from typing import Any
 from uuid import UUID, uuid4
@@ -94,6 +94,26 @@ class Evidence(BaseModel):
 
     tool_output_id: UUID
     summary: str  # agent-authored interpretation of that tool output only
+    evidence_id: str | None = None
+    source: str = "tool"
+    source_id: str | None = None
+    content: str | None = None
+    service: str | None = None
+    evidence_type: str = "observation"
+    confidence: float = Field(default=1.0, ge=0.0, le=1.0)
+    provenance: dict[str, Any] = Field(default_factory=dict)
+
+
+class Hypothesis(BaseModel):
+    """A falsifiable diagnosis candidate tied to verified incident evidence."""
+
+    hypothesis_id: str
+    statement: str
+    supporting_evidence: list[str] = Field(default_factory=list)
+    contradicting_evidence: list[str] = Field(default_factory=list)
+    missing_evidence: list[str] = Field(default_factory=list)
+    verification_tools: list[str] = Field(default_factory=list)
+    confidence: float = Field(ge=0.0, le=1.0)
 
 
 # ---------------------------------------------------------------------------
@@ -150,10 +170,24 @@ class InvestigationOutput(BaseModel):
 # ---------------------------------------------------------------------------
 
 
+class RetrievalMetadata(BaseModel):
+    """Structured output from the RAG critic loop."""
+
+    relevance_score: float = 0.0
+    iterations: int = 1
+    query_original: str = ""
+    query_refined: str | None = None
+    reranked: bool = False
+    document_ids: list[str] = Field(default_factory=list)
+    retrieval_error: str | None = None
+    conflict_detected: bool = False
+
+
 class KnowledgeRetrievalOutput(BaseModel):
     event_id: UUID
     tool_outputs: list[ToolOutput]
     articles_summary: str
+    retrieval_metadata: RetrievalMetadata | None = None
 
 
 # ---------------------------------------------------------------------------
@@ -183,6 +217,7 @@ class EvidenceAndDiagnosisOutput(BaseModel):
     evidence: list[Evidence]           # every item must cite a real tool_output_id
     diagnosis: str
     confidence_score: float = Field(ge=0.0, le=1.0)
+    hypotheses: list[Hypothesis] = Field(default_factory=list)
 
 
 # ---------------------------------------------------------------------------
@@ -281,6 +316,9 @@ class HumanApprovalRequest(BaseModel):
     proposals: list[ActionProposal]
     policy_result: PolicyEngineResult
     context_summary: str
+    expires_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc) + timedelta(minutes=15)
+    )
 
 
 class HumanApprovalResponse(BaseModel):

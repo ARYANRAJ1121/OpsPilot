@@ -36,3 +36,6 @@ jobs:
           OPSPILOT_CHECKPOINT_BACKEND: memory
           OPSPILOT_WEBHOOK_REQUIRE_SIGNATURES: "false"
         run: pytest tests/ -q --tb=short
+
+      - name: Retrieval regression eval
+        run: opspilot eval-retrieval

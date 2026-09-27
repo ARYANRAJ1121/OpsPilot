@@ -1,0 +1,1802 @@
+[
+  {
+    "id": "BENCH-001",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 1)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-002",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 2)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-003",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 3)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-004",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 4)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-005",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 5)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-006",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 6)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-007",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 7)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-008",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 8)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-009",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 9)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-010",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 10)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-011",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 11)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-012",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 12)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-013",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 13)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-014",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 14)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-015",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 15)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-016",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 16)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-017",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 17)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-018",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 18)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-019",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 19)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-020",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 20)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-021",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 21)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-022",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 22)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-023",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 23)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-024",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 24)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-025",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 25)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-026",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 26)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-027",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 27)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-028",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 28)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-029",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 29)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-030",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 30)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-031",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 31)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-032",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 32)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-033",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 33)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-034",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 34)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-035",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 35)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-036",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 36)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-037",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 37)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-038",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 38)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-039",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 39)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-040",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 40)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-041",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 41)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-042",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 42)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-043",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 43)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-044",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 44)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-045",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 45)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-046",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 46)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-047",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 47)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-048",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 48)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-049",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 49)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-050",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 50)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-051",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 51)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-052",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 52)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-053",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 53)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-054",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 54)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-055",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 55)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-056",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 56)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-057",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 57)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-058",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 58)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-059",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 59)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-060",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 60)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-061",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 61)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-062",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 62)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-063",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 63)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-064",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 64)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-065",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 65)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-066",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 66)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-067",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 67)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-068",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 68)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-069",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 69)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-070",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 70)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-071",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 71)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-072",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 72)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-073",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 73)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-074",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 74)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-075",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 75)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-076",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 76)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-077",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 77)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-078",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 78)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-079",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 79)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-080",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 80)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-081",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 81)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-082",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 82)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-083",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 83)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-084",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 84)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-085",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 85)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-086",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 86)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-087",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 87)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-088",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 88)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-089",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 89)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-090",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 90)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-091",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 91)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-092",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 92)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-093",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 93)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-094",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 94)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-095",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 95)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-096",
+    "category": "kubernetes",
+    "incident": "api-service pod CrashLoopBackOff after deployment (synthetic case 96)",
+    "ground_truth_root_cause": "missing secret reference",
+    "relevant_documents": [
+      "runbook:kubernetes_crashloop"
+    ],
+    "expected_tools": [
+      "list_pods",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-097",
+    "category": "database",
+    "incident": "payments-api database connection timeout and 503 (synthetic case 97)",
+    "ground_truth_root_cause": "connection pool exhaustion",
+    "relevant_documents": [
+      "runbook:database_connection_pool"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "restart_service"
+    ],
+    "expected_severity": "critical",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-098",
+    "category": "api",
+    "incident": "checkout-api p99 latency and 5xx increase (synthetic case 98)",
+    "ground_truth_root_cause": "upstream dependency timeout",
+    "relevant_documents": [
+      "runbook:high_latency"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "query_apm"
+    ],
+    "allowed_actions": [
+      "throttle_traffic"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-099",
+    "category": "deployment",
+    "incident": "checkout-api errors after deployment (synthetic case 99)",
+    "ground_truth_root_cause": "deployment regression",
+    "relevant_documents": [
+      "postmortem:INC-001"
+    ],
+    "expected_tools": [
+      "get_deployment_status",
+      "read_metrics"
+    ],
+    "allowed_actions": [
+      "rollback_deployment"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  },
+  {
+    "id": "BENCH-100",
+    "category": "cache",
+    "incident": "checkout-api stale cache retry spike (synthetic case 100)",
+    "ground_truth_root_cause": "cache invalidation backlog",
+    "relevant_documents": [
+      "runbook:cache_failure"
+    ],
+    "expected_tools": [
+      "read_metrics",
+      "fetch_logs"
+    ],
+    "allowed_actions": [
+      "flush_cache"
+    ],
+    "expected_severity": "high",
+    "expected_resolution": "safe remediation or human escalation"
+  }
+]

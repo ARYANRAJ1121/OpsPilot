@@ -138,7 +138,7 @@ def _build_heuristic_proposals(
     """Original heuristic logic — unchanged from before LLM planning."""
     pods = tools.get("list_pods")
     metrics = tools.get("read_metrics")
-    runbook = tools.get("search_runbook")
+    runbook = tools.get("hybrid_retrieval") or tools.get("search_runbook")
 
     crash = 0
     if pods:
@@ -189,7 +189,7 @@ def _build_intent_proposals(
 ) -> list[ActionProposal]:
     pods = tools.get("list_pods")
     metrics = tools.get("read_metrics")
-    runbook = tools.get("search_runbook")
+    runbook = tools.get("hybrid_retrieval") or tools.get("search_runbook")
     refs = _refs(pods, metrics, runbook)
     if not refs:
         return []

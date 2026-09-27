@@ -49,3 +49,31 @@ def read_traces(path: Path) -> list[dict]:
     """Read a JSONL trace file back into a list of dicts."""
     with Path(path).open("r", encoding="utf-8") as fh:
         return [json.loads(line) for line in fh if line.strip()]
+
+
+def summarize_traces(trace_dir: Path | None = None) -> dict[str, float | int]:
+    """Return local incident, latency, token, and estimated-cost aggregates."""
+    base = trace_dir or get_settings().trace_dir
+    entries = (
+        [row for path in base.glob("incident-*.jsonl") for row in read_traces(path)]
+        if base.exists()
+        else []
+    )
+    latencies = sorted(float(row.get("latency_ms", 0)) for row in entries)
+    total_tokens = sum(
+        int(
+            row.get("extra", {}).get(
+                "total_tokens", row.get("extra", {}).get("total_tokens_estimate", 0)
+            )
+        )
+        for row in entries
+    )
+    cost = sum(float(row.get("extra", {}).get("estimated_cost_usd", 0)) for row in entries)
+    p95_index = max(0, int(len(latencies) * 0.95) - 1)
+    return {
+        "trace_entries": len(entries),
+        "incidents": len({row.get("event_id") for row in entries}),
+        "p95_latency_ms": latencies[p95_index] if latencies else 0.0,
+        "total_tokens": total_tokens,
+        "estimated_cost_usd": round(cost, 8),
+    }

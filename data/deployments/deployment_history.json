@@ -1,0 +1,10 @@
+[
+  {
+    "id": "deployment:checkout-v2.8.1",
+    "title": "checkout-api deployment v2.8.1",
+    "incident": "deployed pool configuration change to checkout-api production",
+    "root_cause": "connection pool max size reduced from 80 to 20",
+    "resolution": "rollback candidate v2.8.0",
+    "metadata": {"service": "checkout-api", "environment": "production", "severity": "sev-1"}
+  }
+]

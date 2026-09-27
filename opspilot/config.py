@@ -54,12 +54,22 @@ class Settings:
     checkpoint_path: Path
     approval_queue_path: Path
     approval_api_token: str | None
+    approval_ttl_seconds: int = 900
     # Remediation: simulated | dry_run ($0). Real cloud via register_tool_override.
     remediation_mode: str
     tickets_webhook_secret: str | None
     logs_webhook_secret: str | None
     # Local tunnel only — skips Bolt request signature checks
     slack_skip_request_verification: bool = False
+    # RAG critic loop in knowledge retrieval
+    retrieval_critic_enabled: bool = True
+    retrieval_threshold: float = 0.5
+    rag_data_dir: Path = Path("data")
+    rag_top_k: int = 5
+    rag_embedding_model: str = "sentence-transformers/all-MiniLM-L6-v2"
+    rag_reranker_model: str = "BAAI/bge-reranker-base"
+    rag_vector_backend: str = "local"
+    prompt_version: str = "2026-09-27"
     # Langfuse (optional observability)
     langfuse_enabled: bool = True
     langfuse_public_key: str | None = None
@@ -198,6 +208,7 @@ def get_settings() -> Settings:
             )
         ).expanduser(),
         approval_api_token=os.getenv("OPSPILOT_APPROVAL_API_TOKEN") or None,
+        approval_ttl_seconds=_env_int("OPSPILOT_APPROVAL_TTL_SECONDS", 900),
         remediation_mode=os.getenv("OPSPILOT_REMEDIATION_MODE", "simulated")
         .strip()
         .lower(),
@@ -206,6 +217,20 @@ def get_settings() -> Settings:
         slack_skip_request_verification=_env_bool(
             "OPSPILOT_SLACK_SKIP_REQUEST_VERIFICATION", False
         ),
+        retrieval_critic_enabled=_env_bool(
+            "OPSPILOT_RETRIEVAL_CRITIC_ENABLED", True
+        ),
+        retrieval_threshold=_env_float("OPSPILOT_RETRIEVAL_THRESHOLD", 0.5),
+        rag_data_dir=Path(os.getenv("OPSPILOT_RAG_DATA_DIR", "data")).expanduser(),
+        rag_top_k=_env_int("OPSPILOT_RAG_TOP_K", 5),
+        rag_embedding_model=os.getenv(
+            "OPSPILOT_RAG_EMBEDDING_MODEL", "sentence-transformers/all-MiniLM-L6-v2"
+        ),
+        rag_reranker_model=os.getenv(
+            "OPSPILOT_RAG_RERANKER_MODEL", "BAAI/bge-reranker-base"
+        ),
+        rag_vector_backend=os.getenv("OPSPILOT_RAG_VECTOR_BACKEND", "local").lower(),
+        prompt_version=os.getenv("OPSPILOT_PROMPT_VERSION", "2026-09-27"),
         langfuse_enabled=_env_bool("OPSPILOT_LANGFUSE_ENABLED", True),
         langfuse_public_key=os.getenv("LANGFUSE_PUBLIC_KEY") or None,
         langfuse_secret_key=os.getenv("LANGFUSE_SECRET_KEY") or None,
