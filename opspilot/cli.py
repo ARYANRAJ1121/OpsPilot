@@ -67,6 +67,11 @@ def main(argv: list[str] | None = None) -> int:
         dest="as_json",
         help="Print eval report as JSON",
     )
+    eval_p.add_argument(
+        "--report",
+        action="store_true",
+        help="Read JSONL traces and print aggregate summary table",
+    )
 
     gate_p = sub.add_parser(
         "eval-gates",
@@ -153,6 +158,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
 
 def _cmd_eval(args: argparse.Namespace) -> int:
+    if getattr(args, "report", False):
+        return _cmd_eval_report(args)
     report = run_eval_suite()
     if args.as_json:
         print(json.dumps(report, indent=2, default=str))
@@ -160,8 +167,33 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         print(f"Eval: {report['passed']}/{report['total']} scenarios passed")
         for row in report["results"]:
             mark = "PASS" if row["ok"] else "FAIL"
-            print(f"  [{mark}] {row['name']}: {row['detail']}")
+            metrics_str = ""
+            if row.get("metrics"):
+                m = row["metrics"]
+                metrics_str = (
+                    f" | ground={m.get('groundedness', 0):.2f}"
+                    f" rel={m.get('retrieval_relevance', 0):.2f}"
+                    f" prec={m.get('tool_precision', 0):.2f}"
+                )
+            print(f"  [{mark}] {row['name']}: {row['detail']}{metrics_str}")
+        agg = report.get("aggregate_metrics", {})
+        if agg:
+            print()
+            print("  Aggregate metrics:")
+            for k, v in agg.items():
+                print(f"    {k}: {v:.4f}")
     return 0 if report["failed"] == 0 else 1
+
+
+def _cmd_eval_report(args: argparse.Namespace) -> int:
+    from opspilot.report import generate_report, print_report_table
+
+    report = generate_report()
+    if args.as_json:
+        print(json.dumps(report, indent=2, default=str))
+    else:
+        print_report_table(report)
+    return 0
 
 
 def _cmd_eval_gates(args: argparse.Namespace) -> int:
