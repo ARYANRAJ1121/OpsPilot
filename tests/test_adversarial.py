@@ -31,7 +31,6 @@ from opspilot.schemas import (
 )
 from opspilot.tools.simulated import execute_tool
 
-
 # ===================================================================
 # Layer 1: Guardrails — input screening
 # ===================================================================

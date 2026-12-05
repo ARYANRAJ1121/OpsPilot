@@ -12,15 +12,23 @@ permission tiers and enforces the corresponding approval rule:
 
 Unknown tools are treated as high_risk_write (fail-safe default).
 
+The tier is not decided by tool name alone. A nominally reversible write is
+escalated to high_risk_write when its *parameters* make it dangerous:
+invalid parameters, scaling to zero replicas, shedding most traffic,
+disabling an auth/payment endpoint, or touching a protected service
+(OPSPILOT_PROTECTED_SERVICES). Escalation only ever raises a tier.
+
 The engine operates on the approved_proposals list from the Provenance Gate
 — it never sees rejected proposals.
 """
 
 import time
+from typing import Any
 from uuid import UUID
 
 import structlog
 
+from opspilot.config import get_settings
 from opspilot.schemas import (
     ActionProposal,
     PolicyDecision,
@@ -28,6 +36,7 @@ from opspilot.schemas import (
     ProvenanceCheckResult,
     ToolPermissionTier,
 )
+from opspilot.tools.params import ToolParamValidationError, validate_tool_params
 
 log = structlog.get_logger(__name__)
 
@@ -68,6 +77,11 @@ TOOL_TIER_REGISTRY: dict[str, ToolPermissionTier] = {
 }
 
 _UNKNOWN_TOOL_TIER = ToolPermissionTier.HIGH_RISK_WRITE
+
+# Endpoints whose loss locks users out or stops revenue.
+_CRITICAL_ENDPOINT_MARKERS = ("login", "auth", "oauth", "token", "checkout", "payment", "billing")
+# throttle_traffic sheds this share of traffic or more -> majority outage.
+_THROTTLE_HIGH_RISK_PCT = 51
 
 
 def run_policy_engine(
@@ -125,9 +139,50 @@ def classify_tool(tool_name: str) -> ToolPermissionTier:
     return TOOL_TIER_REGISTRY.get(tool_name, _UNKNOWN_TOOL_TIER)
 
 
+def escalation_reason(tool_name: str, parameters: dict[str, Any]) -> str | None:
+    """
+    Return why these parameters make a reversible write high-risk, else None.
+
+    Pure and deterministic; only consulted for REVERSIBLE_WRITE tools.
+    """
+    try:
+        params = validate_tool_params(tool_name, parameters or {})
+    except ToolParamValidationError as exc:
+        return f"invalid parameters ({len(exc.errors)} error(s)) — fail-safe escalation"
+
+    service = str(params.get("service") or "").lower()
+    protected = get_settings().protected_services
+    hit = next((p for p in protected if p and p.lower() in service), None)
+    if hit:
+        return f"targets protected service '{service}' (matches '{hit}')"
+
+    if tool_name == "scale_deployment" and int(params.get("replicas", 1)) == 0:
+        return "scales deployment to 0 replicas (full outage)"
+    rate_pct = int(params.get("rate_pct", 0))
+    if tool_name == "throttle_traffic" and rate_pct >= _THROTTLE_HIGH_RISK_PCT:
+        return f"throttles {rate_pct}% of traffic (majority shed)"
+    if tool_name == "disable_endpoint":
+        endpoint = str(params.get("endpoint") or "").lower()
+        if not endpoint or endpoint in {"/", "*"}:
+            return "disable_endpoint without a specific endpoint"
+        if any(m in endpoint for m in _CRITICAL_ENDPOINT_MARKERS):
+            return f"disables critical endpoint '{endpoint}'"
+    return None
+
+
 def _decide(proposal: ActionProposal) -> PolicyDecision:
     """Produce a PolicyDecision for a single proposal."""
     tier = classify_tool(proposal.tool_name)
+    reason: str | None = None
+    if tier == ToolPermissionTier.REVERSIBLE_WRITE:
+        reason = escalation_reason(proposal.tool_name, proposal.parameters)
+        if reason is not None:
+            tier = ToolPermissionTier.HIGH_RISK_WRITE
+            log.info(
+                "policy_engine.escalated",
+                tool_name=proposal.tool_name,
+                reason=reason,
+            )
     requires_human = tier == ToolPermissionTier.HIGH_RISK_WRITE
 
     return PolicyDecision(
@@ -137,4 +192,5 @@ def _decide(proposal: ActionProposal) -> PolicyDecision:
         approved=True,           # all tiers are approved; tier drives review level
         requires_human_approval=requires_human,
         rejection_reason=None,
+        escalation_reason=reason,
     )

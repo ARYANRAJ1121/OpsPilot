@@ -10,13 +10,12 @@ No logic lives here — pure data contracts.
 
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from typing import Any
 from uuid import UUID, uuid4
 
 from pydantic import BaseModel, Field
-
 
 # ---------------------------------------------------------------------------
 # Enumerations
@@ -78,7 +77,7 @@ class ToolOutput(BaseModel):
     parameters: dict[str, Any]
     result: dict[str, Any]
     executed_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+        default_factory=lambda: datetime.now(UTC)
     )
 
 
@@ -128,7 +127,7 @@ class IncidentEvent(BaseModel):
     source: IncidentSource
     content: str
     received_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+        default_factory=lambda: datetime.now(UTC)
     )
     raw_metadata: dict[str, Any] = Field(default_factory=dict)
 
@@ -281,6 +280,8 @@ class PolicyDecision(BaseModel):
     approved: bool
     requires_human_approval: bool
     rejection_reason: str | None = None
+    # Set when parameters raised a reversible write to high_risk_write.
+    escalation_reason: str | None = None
 
 
 class PolicyEngineResult(BaseModel):
@@ -317,7 +318,7 @@ class HumanApprovalRequest(BaseModel):
     policy_result: PolicyEngineResult
     context_summary: str
     expires_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc) + timedelta(minutes=15)
+        default_factory=lambda: datetime.now(UTC) + timedelta(minutes=15)
     )
 
 
@@ -327,7 +328,7 @@ class HumanApprovalResponse(BaseModel):
     reviewer_id: str
     notes: str | None = None
     reviewed_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+        default_factory=lambda: datetime.now(UTC)
     )
 
 
@@ -341,7 +342,7 @@ class EscalationRecord(BaseModel):
     reason: str
     human_response: HumanApprovalResponse | None = None
     escalated_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+        default_factory=lambda: datetime.now(UTC)
     )
 
 
@@ -356,7 +357,7 @@ class ExecutionResult(BaseModel):
     success: bool
     summary: str
     executed_at: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+        default_factory=lambda: datetime.now(UTC)
     )
 
 
@@ -381,6 +382,6 @@ class TraceEntry(BaseModel):
     output_snapshot: dict[str, Any]
     latency_ms: float
     timestamp: datetime = Field(
-        default_factory=lambda: datetime.now(timezone.utc)
+        default_factory=lambda: datetime.now(UTC)
     )
     extra: dict[str, Any] = Field(default_factory=dict)

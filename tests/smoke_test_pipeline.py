@@ -1,11 +1,17 @@
 from uuid import uuid4
+
+from opspilot.policy_engine import classify_tool, run_policy_engine
+from opspilot.provenance_gate import check_provenance
 from opspilot.schemas import (
-    IncidentEvent, IncidentSource, IngestionOutput, RouterOutput,
-    Severity, ActionProposal, ActionPlannerOutput,
+    ActionPlannerOutput,
+    ActionProposal,
+    IncidentEvent,
+    IncidentSource,
+    IngestionOutput,
+    RouterOutput,
+    Severity,
 )
 from opspilot.tools.simulated import execute_tool
-from opspilot.provenance_gate import check_provenance
-from opspilot.policy_engine import run_policy_engine, classify_tool
 
 print("=" * 60)
 print("OPSPILOT END-TO-END PIPELINE SMOKE TEST")
@@ -75,7 +81,7 @@ print(f"[5] Action Planner done proposals={len(planner_out.proposals)}")
 
 # Step 6: Provenance Gate
 prov = check_provenance(planner_out, available_tool_outputs=tool_outputs)
-print(f"\n[6] Provenance Gate")
+print("\n[6] Provenance Gate")
 print(f"    passed   : {prov.passed}")
 print(f"    approved : {len(prov.approved_proposals)} proposals")
 print(f"    rejected : {len(prov.rejected_proposals)} proposals")
@@ -84,7 +90,7 @@ for pid, reason in prov.rejection_reasons.items():
 
 # Step 7: Policy Engine
 policy = run_policy_engine(prov, event_id=event.event_id)
-print(f"\n[7] Policy Engine")
+print("\n[7] Policy Engine")
 for d in policy.decisions:
     tier = classify_tool(d.tool_name)
     human = "NEEDS HUMAN APPROVAL" if d.requires_human_approval else "auto-approved"

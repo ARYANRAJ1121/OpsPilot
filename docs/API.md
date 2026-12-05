@@ -19,10 +19,14 @@ Serve OpenAPI interactively at `http://127.0.0.1:8000/docs` when the unified ser
 
 ## Auth headers
 
-When `OPSPILOT_APPROVAL_API_TOKEN` is set:
+The approvals API (`/api/approvals*`) always requires `OPSPILOT_APPROVAL_API_TOKEN`
+(compared in constant time). If no token is configured it **fails closed** with 401,
+unless `OPSPILOT_APPROVALS_ALLOW_UNAUTHENTICATED=true` is set for local development.
 
 - `Authorization: Bearer <token>` or `X-OpsPilot-Token: <token>`
-- Browser: `/approvals?token=<token>` (stored in `localStorage`)
+- Browser: open `/approvals#token=<token>` once. The fragment is never sent to the
+  server; the page stores it in `localStorage` and strips it from the URL. The page
+  itself holds no incident data and loads everything through the gated API.
 
 When `OPSPILOT_WEBHOOK_REQUIRE_SIGNATURES=true` (default):
 

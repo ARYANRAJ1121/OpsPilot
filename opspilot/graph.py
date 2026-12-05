@@ -33,8 +33,8 @@ from opspilot.agents.knowledge_retrieval import run_knowledge_retrieval
 from opspilot.agents.router import run_router
 from opspilot.approval_queue import PendingApproval, remove_by_thread, upsert_pending
 from opspilot.checkpoint import get_checkpointer, reset_checkpointer
-from opspilot.config import get_settings
 from opspilot.confidence_router import run_confidence_router
+from opspilot.config import get_settings
 from opspilot.policy_engine import run_policy_engine
 from opspilot.provenance_gate import check_provenance
 from opspilot.schemas import (

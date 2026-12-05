@@ -20,7 +20,6 @@ from opspilot.llm_planner import (
     plan_investigation,
 )
 
-
 # ---------------------------------------------------------------------------
 # _extract_json_array
 # ---------------------------------------------------------------------------
@@ -136,7 +135,11 @@ class TestPlanInvestigation:
     def test_valid_response_returns_selections(self, mock_call: MagicMock) -> None:
         mock_call.return_value = json.dumps([
             {"tool_name": "fetch_logs", "parameters": {"service": "api"}, "reason": "check logs"},
-            {"tool_name": "read_metrics", "parameters": {"service": "api"}, "reason": "check metrics"},
+            {
+                "tool_name": "read_metrics",
+                "parameters": {"service": "api"},
+                "reason": "check metrics",
+            },
         ])
         result = plan_investigation("alert", "high", "api-service")
         assert result is not None

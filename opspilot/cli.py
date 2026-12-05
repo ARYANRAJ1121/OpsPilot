@@ -17,8 +17,8 @@ from typing import Any
 
 from opspilot.eval_harness import run_eval_suite
 from opspilot.gate_eval import run_gate_eval_suite
-from opspilot.retrieval_eval import evaluate_retrieval
 from opspilot.graph import resume_incident, run_incident
+from opspilot.retrieval_eval import evaluate_retrieval
 from opspilot.schemas import HumanApprovalDecision, IncidentEvent, IncidentSource
 
 
@@ -277,17 +277,30 @@ def _cmd_doctor() -> int:
             if not val
         ]
         if missing:
-            print(f"  tip: missing webhook secrets while require_signatures=true: {', '.join(missing)}")
-            print("       set secrets, or set OPSPILOT_WEBHOOK_REQUIRE_SIGNATURES=false for local unsigned smoke")
+            print(
+                "  tip: missing webhook secrets while require_signatures=true: "
+                f"{', '.join(missing)}"
+            )
+            print(
+                "       set secrets, or set OPSPILOT_WEBHOOK_REQUIRE_SIGNATURES=false "
+                "for local unsigned smoke"
+            )
             # Not a hard failure — unused integrations may omit secrets.
     if not s.approval_api_token:
-        print("  warn: OPSPILOT_APPROVAL_API_TOKEN unset — /approvals is open")
-        print("        set a token before exposing the server on a public URL")
+        if s.approvals_allow_unauthenticated:
+            print("  warn: approvals API is OPEN (OPSPILOT_APPROVALS_ALLOW_UNAUTHENTICATED=true)")
+            print("        local dev only — never expose this server on a public URL")
+        else:
+            print("  note: OPSPILOT_APPROVAL_API_TOKEN unset — /api/approvals is disabled (401)")
+            print("        set a token to use the web approvals UI")
     if s.remediation_mode not in {"simulated", "dry_run"}:
         problems.append(f"unknown remediation_mode={s.remediation_mode!r}")
     if s.checkpoint_backend not in {"sqlite", "memory"}:
         problems.append(f"unknown checkpoint_backend={s.checkpoint_backend!r}")
-    print("  daily Slack:    opspilot serve   (Socket Mode; add --tunnel only if you skip xapp token)")
+    print(
+        "  daily Slack:    opspilot serve   "
+        "(Socket Mode; add --tunnel only if you skip xapp token)"
+    )
     print("  approvals UI:   http://127.0.0.1:8000/approvals")
     print("  guide: docs/FREE_SLACK_GROQ.md")
     for p in problems:

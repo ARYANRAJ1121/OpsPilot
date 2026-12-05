@@ -7,15 +7,12 @@ All tests are pure — no LLM, no network, no filesystem.
 
 from uuid import uuid4
 
-import pytest
-
 from opspilot.provenance_gate import _reject_reason, check_provenance
 from opspilot.schemas import (
-    ActionProposal,
     ActionPlannerOutput,
+    ActionProposal,
     ToolOutput,
 )
-
 
 # ---------------------------------------------------------------------------
 # Fixtures / factories
