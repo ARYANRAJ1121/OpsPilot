@@ -7,8 +7,6 @@ Covers issue_created, issue_updated, and comment_created events.
 
 from __future__ import annotations
 
-from typing import Any
-
 from pydantic import BaseModel, ConfigDict, Field
 
 

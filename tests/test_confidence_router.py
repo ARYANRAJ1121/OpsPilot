@@ -25,7 +25,9 @@ def _proposal() -> ActionProposal:
     )
 
 
-def _provenance(passed: bool, proposals: list[ActionProposal] | None = None) -> ProvenanceCheckResult:
+def _provenance(
+    passed: bool, proposals: list[ActionProposal] | None = None
+) -> ProvenanceCheckResult:
     approved = proposals if passed else []
     return ProvenanceCheckResult(
         passed=passed,

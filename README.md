@@ -180,7 +180,7 @@ Useful Make targets: `make test` · `make lint` · `make serve` · `make doctor`
 | Method | Path | Notes |
 |--------|------|-------|
 | GET | `/healthz` | Liveness + integration flags |
-| GET | `/approvals` | Web HITL queue (`?token=` if configured) |
+| GET | `/approvals` | Web HITL queue (open `/approvals#token=…` once) |
 | GET/POST | `/api/approvals…` | JSON list + decide |
 | POST | `/slack/events` | Slack Events API |
 | POST | `/slack/interactions` | Approve / Reject / context |
@@ -200,7 +200,9 @@ Copy [`.env.example`](./.env.example) → `.env`:
 | `OPSPILOT_LLM_PLANNING_MODEL` | Planning model (default `openai/gpt-oss-20b`) |
 | `SLACK_BOT_TOKEN` / `SLACK_SIGNING_SECRET` | Live Slack |
 | `SLACK_APP_TOKEN` | `xapp-…` app-level token — Socket Mode (no tunnel) |
-| `OPSPILOT_APPROVAL_API_TOKEN` | Lock `/approvals` before public tunnels |
+| `OPSPILOT_APPROVAL_API_TOKEN` | Required for the web approvals API (fails closed when unset) |
+| `OPSPILOT_APPROVALS_ALLOW_UNAUTHENTICATED` | Local dev only: allow approvals API with no token |
+| `OPSPILOT_PROTECTED_SERVICES` | CSV; writes to matching services always need a human (default `payment,billing,auth,database`) |
 | `OPSPILOT_WEBHOOK_REQUIRE_SIGNATURES` | Reject unsigned webhooks (default `true`) |
 | `OPSPILOT_REMEDIATION_MODE` | `simulated` or `dry_run` |
 | `OPSPILOT_SLACK_SKIP_REQUEST_VERIFICATION` | Local tunnel only if signature mismatch |

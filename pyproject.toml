@@ -51,6 +51,13 @@ line-length = 100
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP"]
+# UP042 (str+Enum -> StrEnum) changes str()/format() output of enum members,
+# which Slack replies and traces rely on; keep the explicit str+Enum classes.
+ignore = ["UP042"]
+
+[tool.ruff.lint.per-file-ignores]
+# Inline HTML/CSS template for the approvals page.
+"opspilot/approvals_ui.py" = ["E501"]
 
 [tool.mypy]
 python_version = "3.11"

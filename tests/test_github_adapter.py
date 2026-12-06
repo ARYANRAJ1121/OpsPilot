@@ -8,8 +8,6 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-import pytest
-
 from opspilot.integrations.github.adapter import (
     _build_content,
     _is_incident,
@@ -19,7 +17,6 @@ from opspilot.integrations.github.models import (
     GitHubIssue,
     GitHubLabel,
     GitHubRepository,
-    GitHubUser,
     GitHubWebhookPayload,
 )
 

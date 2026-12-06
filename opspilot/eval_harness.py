@@ -8,6 +8,10 @@ required) and checks structural invariants:
   - auto-execute path must produce a successful execution
   - human-approval path must interrupt, then execute or escalate on resume
   - customer_comm branch always produces a draft
+  - vague alerts trigger query refinement when critic is enabled
+
+Each scenario now also produces scored metrics (groundedness, tool_precision,
+retrieval_relevance, etc.) via ``eval_metrics.score_state``.
 """
 
 from __future__ import annotations
@@ -18,6 +22,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from opspilot.config import get_settings, reset_settings_cache
+from opspilot.eval_metrics import aggregate_metrics, score_state
 from opspilot.graph import resume_incident, run_incident
 from opspilot.schemas import IncidentEvent, IncidentSource, RoutingDecision
 
@@ -85,6 +90,27 @@ def _check_provenance_intact(state: dict[str, Any]) -> tuple[bool, str]:
     return True, f"{len(prov.approved_proposals)} provenance-valid proposal(s)"
 
 
+def _check_vague_alert_retrieval(state: dict[str, Any]) -> tuple[bool, str]:
+    """Verify knowledge retrieval handled a vague alert and produced metadata."""
+    knowledge = state.get("knowledge")
+    if knowledge is None:
+        return False, "missing knowledge output"
+    meta = knowledge.retrieval_metadata
+    if meta is None:
+        return False, "missing retrieval_metadata"
+    if meta.relevance_score <= 0.0:
+        return False, f"relevance_score too low: {meta.relevance_score}"
+    # Pipeline should still complete (either execute or escalate)
+    if state.get("execution") is None and state.get("escalation") is None:
+        if "__interrupt__" not in state:
+            return False, "pipeline did not reach terminal state"
+    return True, (
+        f"relevance={meta.relevance_score:.2f} "
+        f"iterations={meta.iterations} "
+        f"reranked={meta.reranked}"
+    )
+
+
 SCENARIOS: list[Scenario] = [
     Scenario(
         name="degraded_api_auto_restart",
@@ -113,6 +139,13 @@ SCENARIOS: list[Scenario] = [
         on_interrupt="rejected",
         check=_check_human_reject,
     ),
+    # --- NEW: vague alert forces the retriever to work harder ---
+    Scenario(
+        name="vague_alert_retrieval_refinement",
+        content="Something is wrong with the backend service — users are complaining",
+        check=_check_vague_alert_retrieval,
+        on_interrupt=None,
+    ),
 ]
 
 
@@ -133,7 +166,12 @@ def run_scenario(scenario: Scenario) -> dict[str, Any]:
                 # Allowed for checks that only inspect pre-interrupt state.
                 check = scenario.check or (lambda s: (True, "no check"))
                 ok, detail = check(state)
-                return {"name": scenario.name, "ok": ok, "detail": detail}
+                return {
+                    "name": scenario.name,
+                    "ok": ok,
+                    "detail": detail,
+                    "metrics": score_state(state),
+                }
 
             interrupt = state["__interrupt__"][0]
             payload = interrupt.value if hasattr(interrupt, "value") else interrupt
@@ -151,7 +189,12 @@ def run_scenario(scenario: Scenario) -> dict[str, Any]:
 
         check = scenario.check or (lambda s: (True, "no check"))
         ok, detail = check(state)
-        return {"name": scenario.name, "ok": ok, "detail": detail}
+        return {
+            "name": scenario.name,
+            "ok": ok,
+            "detail": detail,
+            "metrics": score_state(state),
+        }
     finally:
         for k, v in saved.items():
             if v is None:
@@ -166,9 +209,11 @@ def run_eval_suite(scenarios: list[Scenario] | None = None) -> dict[str, Any]:
     rows = [run_scenario(s) for s in (scenarios or SCENARIOS)]
     passed = sum(1 for r in rows if r["ok"])
     failed = len(rows) - passed
+    all_metrics = [r["metrics"] for r in rows if r.get("metrics")]
     return {
         "total": len(rows),
         "passed": passed,
         "failed": failed,
         "results": rows,
+        "aggregate_metrics": aggregate_metrics(all_metrics),
     }

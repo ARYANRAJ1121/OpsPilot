@@ -8,8 +8,6 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
-import pytest
-
 from opspilot.integrations.jira.adapter import _build_content, _is_incident, handle_jira_webhook
 from opspilot.integrations.jira.models import (
     JiraFields,

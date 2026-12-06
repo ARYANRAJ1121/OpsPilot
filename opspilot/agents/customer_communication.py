@@ -7,7 +7,7 @@ severity and target channels remain deterministic.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from opspilot.llm import enrich
 from opspilot.schemas import (
@@ -52,5 +52,5 @@ def run_customer_communication(
         severity=router.severity,
         message_draft=message,
         target_channels=["status-page", "support"],
-        dispatched_at=datetime.now(timezone.utc),
+        dispatched_at=datetime.now(UTC),
     )

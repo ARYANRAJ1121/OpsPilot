@@ -17,8 +17,8 @@ from typing import Any
 
 from opspilot.eval_harness import run_eval_suite
 from opspilot.gate_eval import run_gate_eval_suite
-from opspilot.retrieval_eval import evaluate_retrieval
 from opspilot.graph import resume_incident, run_incident
+from opspilot.retrieval_eval import evaluate_retrieval
 from opspilot.schemas import HumanApprovalDecision, IncidentEvent, IncidentSource
 
 
@@ -66,6 +66,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         dest="as_json",
         help="Print eval report as JSON",
+    )
+    eval_p.add_argument(
+        "--report",
+        action="store_true",
+        help="Read JSONL traces and print aggregate summary table",
     )
 
     gate_p = sub.add_parser(
@@ -153,6 +158,8 @@ def _cmd_run(args: argparse.Namespace) -> int:
 
 
 def _cmd_eval(args: argparse.Namespace) -> int:
+    if getattr(args, "report", False):
+        return _cmd_eval_report(args)
     report = run_eval_suite()
     if args.as_json:
         print(json.dumps(report, indent=2, default=str))
@@ -160,8 +167,33 @@ def _cmd_eval(args: argparse.Namespace) -> int:
         print(f"Eval: {report['passed']}/{report['total']} scenarios passed")
         for row in report["results"]:
             mark = "PASS" if row["ok"] else "FAIL"
-            print(f"  [{mark}] {row['name']}: {row['detail']}")
+            metrics_str = ""
+            if row.get("metrics"):
+                m = row["metrics"]
+                metrics_str = (
+                    f" | ground={m.get('groundedness', 0):.2f}"
+                    f" rel={m.get('retrieval_relevance', 0):.2f}"
+                    f" prec={m.get('tool_precision', 0):.2f}"
+                )
+            print(f"  [{mark}] {row['name']}: {row['detail']}{metrics_str}")
+        agg = report.get("aggregate_metrics", {})
+        if agg:
+            print()
+            print("  Aggregate metrics:")
+            for k, v in agg.items():
+                print(f"    {k}: {v:.4f}")
     return 0 if report["failed"] == 0 else 1
+
+
+def _cmd_eval_report(args: argparse.Namespace) -> int:
+    from opspilot.report import generate_report, print_report_table
+
+    report = generate_report()
+    if args.as_json:
+        print(json.dumps(report, indent=2, default=str))
+    else:
+        print_report_table(report)
+    return 0
 
 
 def _cmd_eval_gates(args: argparse.Namespace) -> int:
@@ -245,17 +277,30 @@ def _cmd_doctor() -> int:
             if not val
         ]
         if missing:
-            print(f"  tip: missing webhook secrets while require_signatures=true: {', '.join(missing)}")
-            print("       set secrets, or set OPSPILOT_WEBHOOK_REQUIRE_SIGNATURES=false for local unsigned smoke")
+            print(
+                "  tip: missing webhook secrets while require_signatures=true: "
+                f"{', '.join(missing)}"
+            )
+            print(
+                "       set secrets, or set OPSPILOT_WEBHOOK_REQUIRE_SIGNATURES=false "
+                "for local unsigned smoke"
+            )
             # Not a hard failure — unused integrations may omit secrets.
     if not s.approval_api_token:
-        print("  warn: OPSPILOT_APPROVAL_API_TOKEN unset — /approvals is open")
-        print("        set a token before exposing the server on a public URL")
+        if s.approvals_allow_unauthenticated:
+            print("  warn: approvals API is OPEN (OPSPILOT_APPROVALS_ALLOW_UNAUTHENTICATED=true)")
+            print("        local dev only — never expose this server on a public URL")
+        else:
+            print("  note: OPSPILOT_APPROVAL_API_TOKEN unset — /api/approvals is disabled (401)")
+            print("        set a token to use the web approvals UI")
     if s.remediation_mode not in {"simulated", "dry_run"}:
         problems.append(f"unknown remediation_mode={s.remediation_mode!r}")
     if s.checkpoint_backend not in {"sqlite", "memory"}:
         problems.append(f"unknown checkpoint_backend={s.checkpoint_backend!r}")
-    print("  daily Slack:    opspilot serve   (Socket Mode; add --tunnel only if you skip xapp token)")
+    print(
+        "  daily Slack:    opspilot serve   "
+        "(Socket Mode; add --tunnel only if you skip xapp token)"
+    )
     print("  approvals UI:   http://127.0.0.1:8000/approvals")
     print("  guide: docs/FREE_SLACK_GROQ.md")
     for p in problems:

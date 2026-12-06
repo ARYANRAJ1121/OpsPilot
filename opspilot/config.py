@@ -55,10 +55,15 @@ class Settings:
     approval_queue_path: Path
     approval_api_token: str | None
     approval_ttl_seconds: int = 900
+    # Dev-only escape hatch: serve the approvals API with no token. Default off,
+    # so an unset token fails closed instead of exposing approve/reject.
+    approvals_allow_unauthenticated: bool = False
+    # Services whose writes always need a human (substring match on service).
+    protected_services: tuple[str, ...] = ("payment", "billing", "auth", "database")
     # Remediation: simulated | dry_run ($0). Real cloud via register_tool_override.
-    remediation_mode: str
-    tickets_webhook_secret: str | None
-    logs_webhook_secret: str | None
+    remediation_mode: str = "simulated"
+    tickets_webhook_secret: str | None = None
+    logs_webhook_secret: str | None = None
     # Local tunnel only — skips Bolt request signature checks
     slack_skip_request_verification: bool = False
     # RAG critic loop in knowledge retrieval
@@ -208,6 +213,11 @@ def get_settings() -> Settings:
             )
         ).expanduser(),
         approval_api_token=os.getenv("OPSPILOT_APPROVAL_API_TOKEN") or None,
+        protected_services=_env_csv("OPSPILOT_PROTECTED_SERVICES")
+        or ("payment", "billing", "auth", "database"),
+        approvals_allow_unauthenticated=_env_bool(
+            "OPSPILOT_APPROVALS_ALLOW_UNAUTHENTICATED", False
+        ),
         approval_ttl_seconds=_env_int("OPSPILOT_APPROVAL_TTL_SECONDS", 900),
         remediation_mode=os.getenv("OPSPILOT_REMEDIATION_MODE", "simulated")
         .strip()

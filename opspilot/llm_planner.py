@@ -18,7 +18,6 @@ from __future__ import annotations
 import json
 import re
 from typing import Any
-from uuid import UUID
 
 import structlog
 from pydantic import BaseModel, field_validator

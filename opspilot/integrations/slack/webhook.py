@@ -55,7 +55,10 @@ def build_bolt_app(*, adapter: SlackAdapter | None = None) -> AsyncApp:
     if settings.slack_skip_request_verification:
         log.warning(
             "slack.request_verification_disabled",
-            hint="Set OPSPILOT_SLACK_SKIP_REQUEST_VERIFICATION=false after fixing SLACK_SIGNING_SECRET",
+            hint=(
+                "Set OPSPILOT_SLACK_SKIP_REQUEST_VERIFICATION=false "
+                "after fixing SLACK_SIGNING_SECRET"
+            ),
         )
 
     async def _ack_and_schedule(event: dict[str, Any], body: dict[str, Any]) -> None:

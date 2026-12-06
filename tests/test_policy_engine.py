@@ -19,7 +19,6 @@ from opspilot.schemas import (
     ToolPermissionTier,
 )
 
-
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -145,3 +144,60 @@ class TestRunPolicyEngine:
         assert ToolPermissionTier.READ_ONLY in tiers_present
         assert ToolPermissionTier.REVERSIBLE_WRITE in tiers_present
         assert ToolPermissionTier.HIGH_RISK_WRITE in tiers_present
+
+
+# ---------------------------------------------------------------------------
+# Parameter-aware escalation: risk depends on what a tool does, not its name
+# ---------------------------------------------------------------------------
+
+from opspilot.policy_engine import escalation_reason  # noqa: E402
+
+
+class TestParameterEscalation:
+    def test_scale_to_zero_is_high_risk(self) -> None:
+        assert escalation_reason("scale_deployment", {"service": "api", "replicas": 0})
+        assert escalation_reason("scale_deployment", {"service": "api", "replicas": 4}) is None
+
+    def test_majority_throttle_is_high_risk(self) -> None:
+        assert escalation_reason("throttle_traffic", {"service": "api", "rate_pct": 90})
+        assert escalation_reason("throttle_traffic", {"service": "api", "rate_pct": 50}) is None
+
+    def test_critical_endpoint_is_high_risk(self) -> None:
+        assert escalation_reason("disable_endpoint", {"endpoint": "/api/login"})
+        assert escalation_reason("disable_endpoint", {"endpoint": ""})
+        assert escalation_reason("disable_endpoint", {"endpoint": "/api/reports"}) is None
+
+    def test_protected_service_is_high_risk(self) -> None:
+        assert escalation_reason("restart_service", {"service": "payments-api"})
+        assert escalation_reason("restart_service", {"service": "api-service"}) is None
+
+    def test_invalid_params_fail_safe(self) -> None:
+        assert escalation_reason("scale_deployment", {"service": "api", "replicas": -5})
+
+    def test_engine_marks_escalated_decision(self) -> None:
+        from uuid import uuid4
+
+        from opspilot.policy_engine import run_policy_engine
+        from opspilot.schemas import (
+            ActionProposal,
+            ProvenanceCheckResult,
+            ToolPermissionTier,
+        )
+
+        p = ActionProposal(
+            tool_name="scale_deployment",
+            parameters={"service": "api", "replicas": 0},
+            evidence_refs=[uuid4()],
+            rationale="test",
+        )
+        result = run_policy_engine(
+            ProvenanceCheckResult(
+                passed=True, approved_proposals=[p], rejected_proposals=[], rejection_reasons={}
+            ),
+            uuid4(),
+        )
+        d = result.decisions[0]
+        assert d.permission_tier is ToolPermissionTier.HIGH_RISK_WRITE
+        assert d.requires_human_approval is True
+        assert "0 replicas" in (d.escalation_reason or "")
+        assert result.any_requires_human is True

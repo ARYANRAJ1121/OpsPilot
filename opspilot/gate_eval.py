@@ -9,8 +9,9 @@ end-to-end scenarios in ``eval_harness.py``.
 from __future__ import annotations
 
 import os
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 from uuid import uuid4
 
 from opspilot.confidence_router import run_confidence_router

@@ -39,6 +39,7 @@ def _settings(**overrides) -> Settings:
         checkpoint_path=__import__("pathlib").Path("trace_store/checkpoints.sqlite"),
         approval_queue_path=__import__("pathlib").Path("trace_store/pending_approvals.json"),
         approval_api_token=None,
+        approvals_allow_unauthenticated=True,  # explicit local-dev opt-in
         remediation_mode="simulated",
         tickets_webhook_secret=None,
         logs_webhook_secret=None,
