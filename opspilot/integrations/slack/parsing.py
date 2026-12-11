@@ -7,6 +7,11 @@ import re
 # Patterns that mark a Slack message as an OpsPilot incident candidate.
 INCIDENT_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("alert_emoji", re.compile(r"(?:⚠️|⚠|🚨|🔥)")),
+    # Slack delivers emoji in message text as :shortcodes:, not Unicode.
+    (
+        "alert_emoji",
+        re.compile(r":(?:rotating_light|fire|warning|sos):", re.IGNORECASE),
+    ),
     ("alert_word", re.compile(r"\balert\b", re.IGNORECASE)),
     ("incident_prefix", re.compile(r"\bincident\s*:", re.IGNORECASE)),
     ("sev", re.compile(r"\bsev[0-3]\b", re.IGNORECASE)),
@@ -22,7 +27,11 @@ def extract_incident_keywords(text: str) -> list[str]:
     """Return names of patterns that matched; empty ⇒ not an incident."""
     if not text or not text.strip():
         return []
-    return [name for name, pattern in INCIDENT_PATTERNS if pattern.search(text)]
+    names: list[str] = []
+    for name, pattern in INCIDENT_PATTERNS:
+        if name not in names and pattern.search(text):
+            names.append(name)
+    return names
 
 
 def is_incident_message(text: str) -> bool:
