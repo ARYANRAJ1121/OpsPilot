@@ -112,6 +112,7 @@ class SlackAdapter:
         else:
             keywords = extract_incident_keywords(text)
             if not keywords and event.get("type") != "app_mention":
+                log.info("slack.skip_not_incident", channel_id=channel_id)
                 return {"status": "skipped", "reason": "not_incident"}
 
         if not await self.rate_limiter.try_acquire():

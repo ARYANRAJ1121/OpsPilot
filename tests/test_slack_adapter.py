@@ -237,3 +237,14 @@ class TestApprovalModal:
         modal = adapter.build_context_modal("evt-123")
         assert modal["callback_id"] == "opspilot_context_modal"
         assert modal["private_metadata"] == "evt-123"
+
+
+def test_slack_emoji_shortcodes_are_incidents() -> None:
+    """Slack sends emoji as :shortcodes: in event text, not Unicode."""
+    from opspilot.integrations.slack.parsing import extract_incident_keywords
+
+    for code in (":rotating_light:", ":fire:", ":warning:", ":sos:"):
+        assert extract_incident_keywords(f"{code} checkout-api is down") == ["alert_emoji"]
+    assert extract_incident_keywords("🚨 checkout-api is down") == ["alert_emoji"]
+    assert extract_incident_keywords(":tada: shipped the release") == []
+    assert extract_incident_keywords("anyone up for lunch?") == []
