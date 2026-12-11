@@ -158,6 +158,30 @@ Full walkthrough: **[docs/FREE_SLACK_GROQ.md](./docs/FREE_SLACK_GROQ.md)**
 
 ---
 
+## Run in production (Docker)
+
+One container, secrets from `.env`, durable state on a named volume.
+
+```bash
+docker compose up -d --build      # build and start
+docker compose ps                 # STATUS shows (healthy) once /healthz passes
+docker compose logs -f opspilot   # look for slack.socket_mode_ready
+```
+
+What the deployment does:
+
+- **Durable HITL:** LangGraph checkpoints, the approval queue and traces live on the `opspilot-data` volume, so a pending approval survives a restart or crash and can still be approved afterwards.
+- **Hardened container:** non-root user, read-only root filesystem, all Linux capabilities dropped, `no-new-privileges`, health check on `/healthz`, log rotation, `restart: unless-stopped`.
+- **Safe settings forced on:** signature checks on, Slack verification bypass off, approvals API token required, remediation `simulated` unless you set `OPSPILOT_REMEDIATION_MODE=dry_run`.
+- **Secrets stay out of the image:** `.dockerignore` excludes `.env`; compose passes it at runtime.
+- **Localhost only:** the port binds to `127.0.0.1:8000`. Slack works through Socket Mode with no public URL; put a reverse proxy or tunnel with TLS in front only if you need Jira/GitHub webhooks or the web UI from outside.
+
+Approve from the web UI by opening `http://127.0.0.1:8000/approvals#token=<OPSPILOT_APPROVAL_API_TOKEN>` once.
+
+Run a single worker: the SQLite checkpointer, JSON approval queue and Socket Mode connection are per-process. Scaling out needs a Postgres checkpointer and approvals table.
+
+---
+
 ## CLI reference
 
 | Command | Purpose |

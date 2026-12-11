@@ -1,0 +1,32 @@
+# Never bake secrets or local state into the image.
+.env
+.env.*
+!.env.example
+*.env
+secrets/
+*.pem
+*.key
+
+# Local state and caches
+trace_store/
+*.jsonl
+*.sqlite
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Not needed at runtime
+.git/
+.github/
+.claude/
+tests/
+docs/
+deploy/
+scripts/
+*.md
+!README.md
