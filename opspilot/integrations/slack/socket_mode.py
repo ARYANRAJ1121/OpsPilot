@@ -26,7 +26,7 @@ async def start_socket_mode(bolt: AsyncApp, *, settings: Any | None = None) -> A
     from slack_bolt.adapter.socket_mode.async_handler import AsyncSocketModeHandler
 
     handler = AsyncSocketModeHandler(bolt, cfg.slack_app_token)
-    await handler.connect_async()
+    await handler.connect_async()  # type: ignore[no-untyped-call]
     log.info("slack.socket_mode_ready")
     return handler
 

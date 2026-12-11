@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.3.0 — 2026-12-11
+
+### Production
+- Production Docker image and docker compose: non-root, read-only root filesystem,
+  dropped capabilities, health check, durable volume for checkpoints and approvals
+- `kubernetes` remediation mode: live kubectl reads (pods, logs, deployments, rollout
+  history); restart/scale/rollback run as server-side dry runs unless
+  `OPSPILOT_K8S_ALLOW_WRITES=true`; high-risk tools never run live; metrics/APM report
+  `unavailable` instead of fake data
+- Live tool failures are recorded as execution failures, not successes
+
+### Safety
+- Approvals API fails closed without a token; constant-time comparison; token kept out of URLs
+- Policy tiers escalate on dangerous parameters (scale to 0, majority throttle, auth/payment
+  endpoints, protected services, invalid parameters)
+- Differential diagnosis with supporting/contradicting evidence and margin-based confidence
+
+### Quality
+- mypy strict clean and enforced in CI; ruff clean
+- Retrieval eval grows from 5 to 15 cases with new runbooks and postmortems; CI fails on
+  recall or MRR regression
+- Evaluation fixtures are no longer indexed into the knowledge corpus
+- Hermetic tests (no live LLM calls); declared the missing `aiohttp` dependency
+
 ## 1.2.0 — 2026-09-27
 
 ### Knowledge and evaluation

@@ -76,7 +76,7 @@ class JiraWebhookPayload(BaseModel):
     """
 
     webhook_event: str = Field("", alias="webhookEvent")
-    issue: JiraIssue = Field(default_factory=JiraIssue)
+    issue: JiraIssue = Field(default_factory=lambda: JiraIssue.model_validate({}))
     comment: JiraComment | None = None
     user: JiraUser = Field(default_factory=JiraUser)
     timestamp: int | None = None

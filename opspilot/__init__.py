@@ -5,6 +5,6 @@ from importlib.metadata import PackageNotFoundError, version
 try:
     __version__ = version("opspilot")
 except PackageNotFoundError:  # pragma: no cover - editable / source tree
-    __version__ = "1.2.0"
+    __version__ = "1.3.0"
 
 __all__ = ["__version__"]

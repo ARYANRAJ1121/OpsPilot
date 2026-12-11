@@ -147,7 +147,7 @@ def handle_github_webhook(
     return state
 
 
-def create_github_webhook_app():
+def create_github_webhook_app() -> Any:
     """
     Create a FastAPI app for receiving GitHub webhooks.
 
@@ -200,7 +200,7 @@ def create_github_webhook_app():
         )
 
     @app.get("/github/health")
-    async def health() -> dict:
+    async def health() -> dict[str, str]:
         return {"status": "ok", "adapter": "github"}
 
     return app

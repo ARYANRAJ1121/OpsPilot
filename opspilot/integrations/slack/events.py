@@ -57,4 +57,5 @@ async def handle_slack_request(req: Request, bolt_handler: Any) -> Response:
         return {"type": "http.request", "body": body, "more_body": False}
 
     new_req = Request(req.scope, receive)
-    return await bolt_handler.handle(new_req)
+    response: Response = await bolt_handler.handle(new_req)
+    return response

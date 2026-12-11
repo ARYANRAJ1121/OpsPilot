@@ -31,6 +31,15 @@ def test_hybrid_retrieval_returns_citable_corpus_evidence() -> None:
 
 def test_retrieval_eval_metrics_are_bounded() -> None:
     report = evaluate_retrieval()
-    assert report["cases"] == 5
+    assert report["cases"] >= 15
     assert report["recall_at_5"] >= 0.8
     assert 0 <= report["mrr"] <= 1
+
+
+def test_eval_fixtures_are_not_indexed() -> None:
+    from opspilot.config import get_settings
+    from opspilot.rag import load_corpus
+
+    ids = {chunk.document_id for chunk in load_corpus(get_settings().rag_data_dir)}
+    assert not any("retrieval_cases" in i or "incident_benchmark" in i for i in ids)
+    assert "runbook:memory_leak_oom" in ids

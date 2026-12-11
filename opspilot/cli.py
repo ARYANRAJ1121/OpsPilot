@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -86,6 +87,14 @@ def main(argv: list[str] | None = None) -> int:
 
     retrieval_p = sub.add_parser("eval-retrieval", help="Score the local hybrid RAG corpus")
     retrieval_p.add_argument("--json", action="store_true", dest="as_json")
+    retrieval_p.add_argument(
+        "--min-recall", type=float, default=None,
+        help="Exit non-zero if recall@k falls below this (CI regression gate)",
+    )
+    retrieval_p.add_argument(
+        "--min-mrr", type=float, default=None,
+        help="Exit non-zero if MRR falls below this (CI regression gate)",
+    )
 
     serve_p = sub.add_parser(
         "serve",
@@ -216,6 +225,15 @@ def _cmd_eval_retrieval(args: argparse.Namespace) -> int:
         print("Retrieval eval")
         for metric, value in report.items():
             print(f"  {metric}: {value}")
+    recall = float(next(v for k, v in report.items() if k.startswith("recall_at_")))
+    failed = []
+    if args.min_recall is not None and recall < args.min_recall:
+        failed.append(f"recall {recall} < {args.min_recall}")
+    if args.min_mrr is not None and float(report["mrr"]) < args.min_mrr:
+        failed.append(f"mrr {report['mrr']} < {args.min_mrr}")
+    if failed:
+        print("REGRESSION: " + "; ".join(failed), file=sys.stderr)
+        return 1
     return 0
 
 
@@ -293,7 +311,7 @@ def _cmd_doctor() -> int:
         else:
             print("  note: OPSPILOT_APPROVAL_API_TOKEN unset — /api/approvals is disabled (401)")
             print("        set a token to use the web approvals UI")
-    if s.remediation_mode not in {"simulated", "dry_run"}:
+    if s.remediation_mode not in {"simulated", "dry_run", "kubernetes"}:
         problems.append(f"unknown remediation_mode={s.remediation_mode!r}")
     if s.checkpoint_backend not in {"sqlite", "memory"}:
         problems.append(f"unknown checkpoint_backend={s.checkpoint_backend!r}")
@@ -351,7 +369,7 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
-def _start_tunnel(port: int):
+def _start_tunnel(port: int) -> subprocess.Popen[str]:
     import shutil
     import subprocess
     import threading

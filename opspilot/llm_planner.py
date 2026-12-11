@@ -124,11 +124,12 @@ def _call_groq(system_prompt: str, user_prompt: str) -> str | None:
     try:
         from langchain_core.messages import HumanMessage, SystemMessage
         from langchain_groq import ChatGroq
+        from pydantic import SecretStr
 
         model = ChatGroq(
             model=settings.llm_planning_model,
             temperature=0.1,
-            api_key=settings.groq_api_key,
+            api_key=SecretStr(settings.groq_api_key) if settings.groq_api_key else None,
         )
         response = model.invoke(
             [SystemMessage(content=system_prompt), HumanMessage(content=user_prompt)]

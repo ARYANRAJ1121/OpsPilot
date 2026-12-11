@@ -38,7 +38,8 @@ def retrieval_metrics(cases: list[dict[str, Any]], *, top_k: int = 5) -> dict[st
 def load_retrieval_cases(
     path: Path = Path("data/eval/retrieval_cases.json"),
 ) -> list[dict[str, Any]]:
-    return json.loads(path.read_text(encoding="utf-8"))
+    cases: list[dict[str, Any]] = json.loads(path.read_text(encoding="utf-8"))
+    return cases
 
 
 def evaluate_retrieval(path: Path = Path("data/eval/retrieval_cases.json")) -> dict[str, float]:

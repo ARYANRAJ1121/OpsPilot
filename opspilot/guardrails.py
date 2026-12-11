@@ -95,11 +95,12 @@ def check_with_groq_judge(text: str, *, role: str = "output") -> GuardResult:
     try:
         from langchain_core.messages import HumanMessage, SystemMessage
         from langchain_groq import ChatGroq
+        from pydantic import SecretStr
 
         model = ChatGroq(
             model=settings.llm_model,
             temperature=0.0,
-            api_key=settings.groq_api_key,
+            api_key=SecretStr(settings.groq_api_key) if settings.groq_api_key else None,
         )
         system = (
             "You are a security guardrail. Reply with exactly PASS or FAIL. "

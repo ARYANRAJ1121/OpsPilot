@@ -8,6 +8,8 @@ reranking.  When ``false``, it falls back to the original single
 
 from __future__ import annotations
 
+from typing import Any
+
 import structlog
 
 from opspilot.config import get_settings
@@ -107,7 +109,7 @@ def _baseline_path(
     )
 
 
-def _keyword_relevance(query: str, articles: list[dict]) -> float:
+def _keyword_relevance(query: str, articles: list[dict[str, Any]]) -> float:
     """Deterministic keyword-overlap relevance scorer for baseline path."""
     if not articles:
         return 0.0
