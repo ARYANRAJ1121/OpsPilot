@@ -1,0 +1,48 @@
+# Production-style local deployment.
+#
+#   docker compose up -d --build
+#   docker compose logs -f opspilot
+#
+# Secrets (Slack tokens, Groq key, approval token) come from .env and are
+# never baked into the image. Values under `environment:` override .env so
+# the container always uses the durable /data volume and safe settings.
+
+services:
+  opspilot:
+    build: .
+    image: opspilot:latest
+    container_name: opspilot
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      OPSPILOT_CHECKPOINT_BACKEND: sqlite
+      OPSPILOT_TRACE_DIR: /data/trace_store
+      OPSPILOT_CHECKPOINT_PATH: /data/trace_store/checkpoints.sqlite
+      OPSPILOT_APPROVAL_QUEUE_PATH: /data/trace_store/pending_approvals.json
+      OPSPILOT_RAG_DATA_DIR: /app/data
+      # Remediation never touches real infrastructure from this deployment.
+      OPSPILOT_REMEDIATION_MODE: ${OPSPILOT_REMEDIATION_MODE:-simulated}
+      # Production keeps every signature check on; Socket Mode doesn't need the bypass.
+      OPSPILOT_WEBHOOK_REQUIRE_SIGNATURES: "true"
+      OPSPILOT_SLACK_SKIP_REQUEST_VERIFICATION: "false"
+      OPSPILOT_APPROVALS_ALLOW_UNAUTHENTICATED: "false"
+    ports:
+      # Bound to localhost; put a reverse proxy or tunnel in front for public access.
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - opspilot-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+
+volumes:
+  opspilot-data:
