@@ -425,7 +425,7 @@ def _escalate_node(state: GraphState) -> dict[str, Any]:
     }
 
 
-def build_graph(*, checkpointer: Any | None = None):
+def build_graph(*, checkpointer: Any | None = None) -> Any:
     graph = StateGraph(GraphState)
     graph.add_node("ingestion", _ingestion_node)
     graph.add_node("router", _router_node)
@@ -478,10 +478,10 @@ def build_graph(*, checkpointer: Any | None = None):
 
 # A single compiled app is reused so its checkpointer persists state across
 # the invoke/resume boundary (SQLite by default — survives process restart).
-_APP = None
+_APP: Any = None
 
 
-def _app():
+def _app() -> Any:
     global _APP
     if _APP is None:
         _APP = build_graph()
@@ -547,7 +547,9 @@ def run_incident(
         },
         input={"content": event.content[:500]},
     ):
-        state = app.invoke({"event": event, "traces": []}, config=_thread_config(thread_id))
+        state: dict[str, Any] = app.invoke(
+            {"event": event, "traces": []}, config=_thread_config(thread_id)
+        )
     state["thread_id"] = thread_id
 
     if "__interrupt__" in state:
@@ -571,7 +573,9 @@ def resume_incident(
         if isinstance(response, HumanApprovalResponse)
         else response
     )
-    state = app.invoke(Command(resume=payload), config=_thread_config(thread_id))
+    state: dict[str, Any] = app.invoke(
+        Command(resume=payload), config=_thread_config(thread_id)
+    )
     state["thread_id"] = thread_id
     remove_by_thread(thread_id)
 

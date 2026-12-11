@@ -15,6 +15,8 @@ Guardrails screen input and output; on block we return `fallback`.
 
 from __future__ import annotations
 
+from typing import Any
+
 import structlog
 
 from opspilot.config import get_settings
@@ -34,7 +36,7 @@ def clear_model_cache() -> None:
     _MODEL_CACHE.clear()
 
 
-def _get_model():
+def _get_model() -> Any:
     settings = get_settings()
     if not settings.llm_active:
         return None
@@ -45,11 +47,12 @@ def _get_model():
 
     try:
         from langchain_groq import ChatGroq
+        from pydantic import SecretStr
 
         model = ChatGroq(
             model=settings.llm_model,
             temperature=settings.llm_temperature,
-            api_key=settings.groq_api_key,
+            api_key=SecretStr(settings.groq_api_key) if settings.groq_api_key else None,
         )
         _MODEL_CACHE[cache_key] = model
         return model

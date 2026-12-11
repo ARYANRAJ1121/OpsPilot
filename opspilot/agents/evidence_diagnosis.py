@@ -27,6 +27,7 @@ from opspilot.schemas import (
     Hypothesis,
     InvestigationOutput,
     KnowledgeRetrievalOutput,
+    ToolOutput,
 )
 
 _DIAGNOSIS_SYSTEM = (
@@ -265,7 +266,7 @@ def _num(value: Any) -> float:
         return 0.0
 
 
-def _summarize_tool(tool) -> str:
+def _summarize_tool(tool: ToolOutput) -> str:
     result = tool.result
     if tool.tool_name == "read_metrics":
         return f"error_rate={result.get('error_rate_pct')}% p99={result.get('p99_latency_ms')}ms"
@@ -280,7 +281,7 @@ def _summarize_tool(tool) -> str:
     return f"{tool.tool_name} completed"
 
 
-def _to_evidence(tool, index: int) -> Evidence:
+def _to_evidence(tool: ToolOutput, index: int) -> Evidence:
     result = tool.result
     source = "knowledge_base" if tool.tool_name == "hybrid_retrieval" else "tool"
     content = ""

@@ -8,6 +8,7 @@ immediately, and schedule OpsPilot triage on the event loop.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -147,7 +148,7 @@ def build_bolt_app(*, adapter: SlackAdapter | None = None) -> AsyncApp:
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     global _bolt_app, _handler
     _bolt_app = build_bolt_app()
     _handler = AsyncSlackRequestHandler(_bolt_app)

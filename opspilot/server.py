@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
@@ -47,7 +48,7 @@ _handler: AsyncSlackRequestHandler | None = None
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     global _handler
     bolt = build_bolt_app(adapter=get_adapter())
     _handler = AsyncSlackRequestHandler(bolt)

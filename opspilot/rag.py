@@ -14,6 +14,7 @@ import json
 import math
 import re
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -116,6 +117,7 @@ class HybridRetriever:
         self._maybe_load_sentence_transformers(settings.rag_embedding_model)
 
     def _maybe_load_sentence_transformers(self, model_name: str) -> None:
+        self._embed_query: Callable[[str], list[float]]
         try:
             from sentence_transformers import SentenceTransformer
 
@@ -156,7 +158,7 @@ class HybridRetriever:
                 vector_scores[index] += score
                 fused[index] += 1 / (60 + rank)
         limit = top_k or get_settings().rag_top_k
-        shortlisted = sorted(fused, key=fused.get, reverse=True)[: max(limit * 3, limit)]
+        shortlisted = sorted(fused, key=lambda i: fused[i], reverse=True)[: max(limit * 3, limit)]
         results = [
             RetrievalResult(
                 chunk=self.chunks[index],
@@ -223,9 +225,23 @@ def reset_retriever_cache() -> None:
     get_retriever.cache_clear()
 
 
+# Evaluation fixtures live under data/ but are test answers, not knowledge:
+# indexing them would leak queries into the corpus.
+_EXCLUDED_DIRS = {"eval"}
+
+
+def _corpus_files(data_dir: Path, pattern: str) -> list[Path]:
+    if not data_dir.exists():
+        return []
+    return [
+        p for p in sorted(data_dir.rglob(pattern))
+        if not _EXCLUDED_DIRS.intersection(p.relative_to(data_dir).parts[:-1])
+    ]
+
+
 def load_corpus(data_dir: Path) -> list[DocumentChunk]:
     chunks: list[DocumentChunk] = []
-    for path in sorted(data_dir.rglob("*.md")) if data_dir.exists() else []:
+    for path in _corpus_files(data_dir, "*.md"):
         source_type = path.parent.name.rstrip("s")
         text = path.read_text(encoding="utf-8")
         title = next(
@@ -240,7 +256,7 @@ def load_corpus(data_dir: Path) -> list[DocumentChunk]:
                     document_id, f"{document_id}:{index}", source_type, title, content, metadata
                 )
             )
-    for path in sorted(data_dir.rglob("*.json")) if data_dir.exists() else []:
+    for path in _corpus_files(data_dir, "*.json"):
         try:
             rows = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError:

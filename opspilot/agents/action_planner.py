@@ -18,7 +18,7 @@ import structlog
 from opspilot.agents._parsing import infer_service_name
 from opspilot.incident_intent import IncidentIntent, detect_incident_intent
 from opspilot.llm import enrich
-from opspilot.llm_planner import plan_actions
+from opspilot.llm_planner import ActionPlan, plan_actions
 from opspilot.schemas import (
     ActionPlannerOutput,
     ActionProposal,
@@ -98,7 +98,7 @@ def run_action_planner(
 
 
 def _build_llm_proposals(
-    llm_plans: list,
+    llm_plans: list[ActionPlan],
     all_tool_outputs: list[ToolOutput],
 ) -> list[ActionProposal]:
     """Convert LLM ActionPlan objects into ActionProposal with enriched rationale."""

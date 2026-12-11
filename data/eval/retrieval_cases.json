@@ -3,5 +3,15 @@
   {"incident": "checkout is fucked after deployment with 5xx and latency", "relevant_documents": ["postmortem:INC-001", "incident:checkout-deploy-2026-08"]},
   {"incident": "payments-api database connection timeout and 503 errors", "relevant_documents": ["runbook:database_connection_pool"]},
   {"incident": "checkout-api stale cache and retry spike", "relevant_documents": ["runbook:cache_failure", "postmortem:INC-003"]},
-  {"incident": "checkout-api high p99 latency and dependency timeout", "relevant_documents": ["runbook:high_latency"]}
+  {"incident": "checkout-api high p99 latency and dependency timeout", "relevant_documents": ["runbook:high_latency"]},
+  {"incident": "search-api pods keep getting OOMKilled and restarting", "relevant_documents": ["runbook:memory_leak_oom", "postmortem:INC-004"]},
+  {"incident": "memory usage on search climbs all day then the pod dies", "relevant_documents": ["runbook:memory_leak_oom", "postmortem:INC-004"]},
+  {"incident": "nodes evicting pods, no space left on device", "relevant_documents": ["runbook:disk_pressure"]},
+  {"incident": "edge-gateway x509 certificate has expired, handshakes failing", "relevant_documents": ["runbook:certificate_expiry", "postmortem:INC-005"]},
+  {"incident": "everyone getting TLS errors since midnight on the gateway", "relevant_documents": ["runbook:certificate_expiry", "postmortem:INC-005"]},
+  {"incident": "orders-worker consumer lag growing, confirmations delayed", "relevant_documents": ["runbook:queue_backlog"]},
+  {"incident": "payments-api pool exhausted after deploy, 503s", "relevant_documents": ["runbook:database_connection_pool", "postmortem:INC-001", "incident:checkout-deploy-2026-08"]},
+  {"incident": "api pods failing at startup because a secret is missing", "relevant_documents": ["postmortem:INC-002", "incident:api-secret-2026-07", "runbook:kubernetes_crashloop"]},
+  {"incident": "checkout slow after v2.8.1, pool size was reduced", "relevant_documents": ["deployment:checkout-v2.8.1", "postmortem:INC-001", "incident:checkout-deploy-2026-08"]},
+  {"incident": "cache invalidation worker behind, stale data and retries", "relevant_documents": ["postmortem:INC-003", "runbook:cache_failure"]}
 ]

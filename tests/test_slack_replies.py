@@ -74,3 +74,26 @@ def test_after_human_approve_vs_reject() -> None:
     )
     assert "approved" in approved.lower()
     assert "rejected" in rejected.lower()
+
+
+def test_customer_draft_appears_once() -> None:
+    from opspilot.integrations.slack.replies import customer_followup
+
+    state = {
+        "routing": SimpleNamespace(
+            routing_decision=SimpleNamespace(value="auto_execute"),
+            confidence_score=0.8,
+        ),
+        "execution": SimpleNamespace(
+            success=True,
+            summary="Executed 1 tool(s): restart_service",
+            executed_tool_outputs=[SimpleNamespace(tool_name="restart_service")],
+        ),
+        "customer_comm": SimpleNamespace(message_draft="We're aware of the issue."),
+    }
+    summary = final_summary(state)
+    follow = customer_followup(state) or ""
+    combined = summary + "\n" + follow
+    assert "We're aware of the issue." not in summary
+    assert combined.count("We're aware of the issue.") == 1
+    assert "not sent" in follow

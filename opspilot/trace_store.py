@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from typing import Any
 from uuid import UUID
 
 import structlog
@@ -45,7 +46,7 @@ def write_traces(
     return path
 
 
-def read_traces(path: Path) -> list[dict]:
+def read_traces(path: Path) -> list[dict[str, Any]]:
     """Read a JSONL trace file back into a list of dicts."""
     with Path(path).open("r", encoding="utf-8") as fh:
         return [json.loads(line) for line in fh if line.strip()]

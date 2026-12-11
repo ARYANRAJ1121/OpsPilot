@@ -161,15 +161,12 @@ def final_summary(state: dict[str, Any]) -> str:
     if state.get("execution") is not None:
         ex = state["execution"]
         ok = "succeeded" if ex.success else "failed"
-        customer = ""
-        if state.get("customer_comm") is not None:
-            customer = f"\n\n*Customer draft:* {state['customer_comm'].message_draft}"
+        # The customer draft is posted once, separately, by customer_followup().
         return (
             f"*Auto-executed* ({ok})\n"
             f"{ex.summary}\n"
             f"Tools: {_tools(state)}\n"
             f"Routing: `{routing}` · confidence `{_confidence(state)}`"
-            f"{customer}"
         )
     return (
         f"*OpsPilot finished*\n"

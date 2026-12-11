@@ -196,11 +196,11 @@ def run_scenario(scenario: Scenario) -> dict[str, Any]:
             "metrics": score_state(state),
         }
     finally:
-        for k, v in saved.items():
-            if v is None:
+        for k, prev in saved.items():
+            if prev is None:
                 os.environ.pop(k, None)
             else:
-                os.environ[k] = v
+                os.environ[k] = prev
         if scenario.env:
             reset_settings_cache()
 

@@ -7,7 +7,7 @@
 [![CI](https://github.com/ARYANRAJ1121/OpsPilot/actions/workflows/ci.yml/badge.svg)](https://github.com/ARYANRAJ1121/OpsPilot/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/python-3.11+-3776AB?style=flat&logo=python&logoColor=white)](https://python.org)
 [![LangGraph](https://img.shields.io/badge/LangGraph-multi--agent-6B46C1?style=flat)](https://github.com/langchain-ai/langgraph)
-[![Version](https://img.shields.io/badge/version-1.1.0-0ea5e9?style=flat)](./CHANGELOG.md)
+[![Version](https://img.shields.io/badge/version-1.3.0-0ea5e9?style=flat)](./CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/license-MIT-22C55E?style=flat)](./LICENSE)
 
 Ingest from Slack · Investigate with specialised agents · Execute only after deterministic safety gates
@@ -96,7 +96,8 @@ provenance gate, and JSONL traces.
 # Optional local sentence-transformer and Qdrant dependencies
 pip install -e ".[dev,rag]"
 
-# Score Recall@K, Precision@K, MRR, and NDCG against labelled cases
+# Score Recall@K, Precision@K, MRR, and NDCG against 15 labelled cases
+# (CI runs this with --min-recall 0.9 --min-mrr 0.8 and fails on regression)
 opspilot eval-retrieval
 
 # Recreate the checked-in 100-case incident benchmark
@@ -172,7 +173,7 @@ What the deployment does:
 
 - **Durable HITL:** LangGraph checkpoints, the approval queue and traces live on the `opspilot-data` volume, so a pending approval survives a restart or crash and can still be approved afterwards.
 - **Hardened container:** non-root user, read-only root filesystem, all Linux capabilities dropped, `no-new-privileges`, health check on `/healthz`, log rotation, `restart: unless-stopped`.
-- **Safe settings forced on:** signature checks on, Slack verification bypass off, approvals API token required, remediation `simulated` unless you set `OPSPILOT_REMEDIATION_MODE=dry_run`.
+- **Safe settings forced on:** signature checks on, Slack verification bypass off, approvals API token required, remediation `simulated` unless you set `OPSPILOT_REMEDIATION_MODE` (`dry_run`, or `kubernetes` where kubectl and a kubeconfig are available).
 - **Secrets stay out of the image:** `.dockerignore` excludes `.env`; compose passes it at runtime.
 - **Localhost only:** the port binds to `127.0.0.1:8000`. Slack works through Socket Mode with no public URL; put a reverse proxy or tunnel with TLS in front only if you need Jira/GitHub webhooks or the web UI from outside.
 
@@ -228,7 +229,10 @@ Copy [`.env.example`](./.env.example) → `.env`:
 | `OPSPILOT_APPROVALS_ALLOW_UNAUTHENTICATED` | Local dev only: allow approvals API with no token |
 | `OPSPILOT_PROTECTED_SERVICES` | CSV; writes to matching services always need a human (default `payment,billing,auth,database`) |
 | `OPSPILOT_WEBHOOK_REQUIRE_SIGNATURES` | Reject unsigned webhooks (default `true`) |
-| `OPSPILOT_REMEDIATION_MODE` | `simulated` or `dry_run` |
+| `OPSPILOT_REMEDIATION_MODE` | `simulated`, `dry_run` or `kubernetes` |
+| `OPSPILOT_K8S_NAMESPACE` / `OPSPILOT_K8S_CONTEXT` | Cluster target for `kubernetes` mode |
+| `OPSPILOT_K8S_LABEL_KEY` | Pod label matching the service name (default `app`) |
+| `OPSPILOT_K8S_ALLOW_WRITES` | `true` lets restart/scale/rollback change the cluster; default is `--dry-run=server` |
 | `OPSPILOT_SLACK_SKIP_REQUEST_VERIFICATION` | Local tunnel only if signature mismatch |
 
 Real cloud actions: implement a tool and call `register_tool_override("restart_service", fn)` — see `opspilot/tools/executor.py`.
@@ -273,8 +277,10 @@ Architecture deep-dive: **[docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)** · Co
 | Durable HITL + `/approvals` | Done |
 | Groq enrichment / planning + guardrails | Done |
 | Simulated / dry-run remediations | Done ($0) |
-| CI, MIT license, Docker, Makefile | Done |
-| Paid cloud remediations (AWS/K8s) | Out of scope — `register_tool_override` |
+| Kubernetes remediation mode (kubectl) | Done; writes are server dry runs unless enabled |
+| Production Docker + compose | Done (verified live) |
+| CI: ruff, mypy strict, tests, retrieval gate | Done |
+| Other clouds / Prometheus / APM | Plug in via `register_tool_override` |
 
 ---
 

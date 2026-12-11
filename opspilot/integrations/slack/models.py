@@ -7,6 +7,8 @@ from datetime import UTC, datetime
 from typing import Any
 from uuid import UUID, uuid4
 
+from opspilot.incident_intent import CONTEXT_MARKER
+
 
 @dataclass(frozen=True)
 class SlackTraceMeta:
@@ -63,7 +65,7 @@ class SlackIncidentContext:
 
     def triage_content(self) -> str:
         """Flatten enriched context into the alert body OpsPilot ingests."""
-        parts = [self.text.strip()]
+        parts = [self.text.strip(), CONTEXT_MARKER]
         if self.matched_keywords:
             parts.append(f"keywords={','.join(self.matched_keywords)}")
         if self.channel_purpose:
@@ -84,4 +86,6 @@ class SlackIncidentContext:
                 for m in self.related_messages[:5]
             )
             parts.append(f"related={related}")
+        if parts[-1] == CONTEXT_MARKER:
+            parts.pop()
         return "\n".join(p for p in parts if p)

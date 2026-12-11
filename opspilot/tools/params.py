@@ -173,4 +173,6 @@ def validate_tool_params(tool_name: str, parameters: dict[str, Any]) -> dict[str
     try:
         return model_cls.model_validate(parameters or {}).model_dump()
     except ValidationError as exc:
-        raise ToolParamValidationError(tool_name, exc.errors()) from exc
+        raise ToolParamValidationError(
+            tool_name, [dict(err) for err in exc.errors()]
+        ) from exc

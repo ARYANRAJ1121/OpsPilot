@@ -6,6 +6,8 @@ from uuid import UUID
 
 from opspilot.schemas import ActionProposal, ExecutionResult
 from opspilot.tools.executor import execute_tool
+from opspilot.tools.kubernetes import ToolExecutionError
+from opspilot.tools.params import ToolParamValidationError
 
 
 def run_execution(event_id: UUID, proposals: list[ActionProposal]) -> ExecutionResult:
@@ -15,8 +17,8 @@ def run_execution(event_id: UUID, proposals: list[ActionProposal]) -> ExecutionR
     for proposal in proposals:
         try:
             executed.append(execute_tool(proposal.tool_name, proposal.parameters))
-        except KeyError as exc:
-            failures.append(str(exc))
+        except (KeyError, ToolExecutionError, ToolParamValidationError) as exc:
+            failures.append(f"{proposal.tool_name}: {exc}")
 
     names = ", ".join(t.tool_name for t in executed) or "none"
     success = not failures

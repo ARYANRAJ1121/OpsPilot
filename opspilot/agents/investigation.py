@@ -8,17 +8,19 @@ alert text and severity. Otherwise, a hardcoded set of 5 tools is used
 
 from __future__ import annotations
 
+from typing import Any
+
 import structlog
 
 from opspilot.agents._parsing import infer_service_name
 from opspilot.llm_planner import plan_investigation
-from opspilot.schemas import IngestionOutput, InvestigationOutput, RouterOutput
+from opspilot.schemas import IngestionOutput, InvestigationOutput, RouterOutput, ToolOutput
 from opspilot.tools.simulated import execute_tool
 
 log = structlog.get_logger(__name__)
 
 # Default heuristic tools when LLM is unavailable
-_HEURISTIC_TOOLS: list[tuple[str, dict]] = [
+_HEURISTIC_TOOLS: list[tuple[str, dict[str, Any]]] = [
     ("fetch_logs", {}),
     ("read_metrics", {}),
     ("list_pods", {"namespace": "production"}),
@@ -71,7 +73,7 @@ def run_investigation(
     )
 
 
-def _summarize(service: str, tool_outputs: list) -> str:
+def _summarize(service: str, tool_outputs: list[ToolOutput]) -> str:
     """Build a compact findings summary from whatever tools ran."""
     parts = [service + ":"]
     for t in tool_outputs:

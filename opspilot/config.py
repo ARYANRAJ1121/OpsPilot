@@ -62,6 +62,13 @@ class Settings:
     protected_services: tuple[str, ...] = ("payment", "billing", "auth", "database")
     # Remediation: simulated | dry_run ($0). Real cloud via register_tool_override.
     remediation_mode: str = "simulated"
+    # kubernetes remediation mode (live cluster via kubectl)
+    k8s_kubectl: str = "kubectl"
+    k8s_context: str | None = None
+    k8s_namespace: str = "default"
+    k8s_label_key: str = "app"
+    # False: writes run with --dry-run=server (validated, nothing changes).
+    k8s_allow_writes: bool = False
     tickets_webhook_secret: str | None = None
     logs_webhook_secret: str | None = None
     # Local tunnel only — skips Bolt request signature checks
@@ -219,6 +226,11 @@ def get_settings() -> Settings:
             "OPSPILOT_APPROVALS_ALLOW_UNAUTHENTICATED", False
         ),
         approval_ttl_seconds=_env_int("OPSPILOT_APPROVAL_TTL_SECONDS", 900),
+        k8s_kubectl=os.getenv("OPSPILOT_KUBECTL", "kubectl"),
+        k8s_context=_env_str("OPSPILOT_K8S_CONTEXT"),
+        k8s_namespace=os.getenv("OPSPILOT_K8S_NAMESPACE", "default"),
+        k8s_label_key=os.getenv("OPSPILOT_K8S_LABEL_KEY", "app"),
+        k8s_allow_writes=_env_bool("OPSPILOT_K8S_ALLOW_WRITES", False),
         remediation_mode=os.getenv("OPSPILOT_REMEDIATION_MODE", "simulated")
         .strip()
         .lower(),
