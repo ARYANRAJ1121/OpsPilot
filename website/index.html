@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>OpsPilot live demo</title>
+<meta name="claude:search" content="Product website for OpsPilot, an incident response agent for Slack. Visitors type an alert, change what is broken on the servers, and watch a train carry the proposed fix through three signals: evidence, policy and confidence. It either runs, waits for a person, or is stopped. Illustrated railway poster in crimson and sunset colours, with a live interactive demo and an attack playground.">
+<meta name="description" content="OpsPilot investigates outages from Slack, fixes the safe ones and asks a person about the rest. Try the real decision engine in your browser.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cabin:wght@400;500;600;700&family=Hammersmith+One&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#1b080e);--ink:light-dark(#2b0913,#ffeee8);--soft:light-dark(#6f4650,#d3a9ae);
+--tint:light-dark(#fdeee9,#2b0f18);--rule:light-dark(#ecd2ce,#4d2430);--lake:light-dark(#7a1530,#ffb39c);
+--go:light-dark(#13733c,#6fd896);--ask:light-dark(#8a5a00,#ffcb57);--stop:light-dark(#b81f1f,#ff8f82);
+--head:"Hammersmith One","Gill Sans",Verdana,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Cabin,"Gill Sans",sans-serif;overflow-x:clip}
+.band{padding-block:clamp(48px,7vw,104px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin-inline:auto}
+h1,h2,h3,p,ol,ul,dl,dd{margin:0;padding:0}
+h1,h2{font:400 clamp(34px,4.6vw,52px)/1.05 var(--head);text-wrap:balance}
+h3{font:400 21px/1.2 var(--head)}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:6px;padding:8px 18px;font-weight:600}
+:focus-visible{outline:3px solid #ffcb57;outline-offset:2px;box-shadow:0 0 0 2px #2b0913}
+.lead{font-size:19px;max-width:62ch;margin-top:16px}
+.small{font-size:15px;color:var(--soft)}
+
+/* Hero */
+.hero{background:linear-gradient(#64102a 0,#8f2038 34%,#dc5444 66%,#ffb380 88%);color:#fff;overflow:clip;position:relative}
+nav{display:flex;align-items:center;gap:8px 28px;padding:18px max(5vw,16px,(100% - 1240px)/2);font-weight:600}
+nav a{text-decoration:none;padding:10px 0}nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.logo{font:400 24px/1 var(--head);margin-right:auto;display:flex;align-items:center;gap:10px}
+.logo svg{width:16px;height:32px}
+.top{padding:clamp(16px,3vw,40px) max(5vw,16px) 0;position:relative;z-index:2}
+.top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:28px 64px;align-items:center}
+.composer{background:#fff;color:#2b0913;border-radius:10px;padding:16px;box-shadow:0 18px 0 -8px #4a0e1f55}
+.composer label{font-weight:600;display:block}
+.composer textarea{display:block;width:100%;border:0;resize:none;background:none;padding:8px 0;font-size:19px;line-height:1.4;height:70px;outline-offset:4px}
+.send{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.send button{background:#7a1530;color:#fff;padding-inline:26px}.send button:hover{background:#9a1f40}
+.send span{font-size:14px;color:#6f4650}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chips button{background:#4a0e1f;color:#fff;font-size:15px;padding:6px 14px}
+.chips button:hover{background:#2b0913}.chips button[aria-pressed=true]{background:#ffe3d1;color:#4a0e1f}
+.view{position:relative;margin-top:-64px}
+.scene{display:block;width:min(100%,1440px);margin-inline:auto;overflow:visible;will-change:transform}
+.scene text{font-family:var(--head)}
+.verdict{background:#2a0813;color:#fff;padding:18px max(5vw,16px) 22px;position:relative}
+.verdict .in{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+.verdict strong{font:400 26px/1.15 var(--head)}
+.verdict p{flex:1 1 320px;color:#ffd9cc}
+.acts{display:flex;gap:10px}.acts[hidden]{display:none}
+.yes{background:#6fd896;color:#0b2d18}.no{background:#fff;color:#7a1530}
+
+/* Control room */
+.room{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.15fr);margin-top:40px;border-block:2px solid var(--ink)}
+.room>section{padding:26px 28px 30px}.room>section:first-child{padding-left:0}.room>section:last-child{padding-right:0}
+.room>section+section{border-left:1px solid var(--rule)}
+.msg{padding:14px 0;border-bottom:1px solid var(--rule);overflow-wrap:anywhere}.msg:last-child{border:0}
+.msg b{display:block}.msg p+p{margin-top:8px}
+.msg .acts{margin-top:12px}.msg .no{border:1px solid var(--rule)}
+blockquote{margin:8px 0 0;padding:12px 14px;background:var(--tint);border-radius:6px}
+.ctl{padding:14px 0;border-bottom:1px solid var(--rule)}
+.ctl>span,.ctl>label{display:flex;justify-content:space-between;gap:12px;font-weight:600}
+.ctl output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--lake);display:block}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.seg button{background:var(--tint);padding:4px}.seg button[aria-pressed=true]{background:var(--lake);color:var(--bg)}
+.sw{display:flex;gap:14px;align-items:center;min-height:52px;border-bottom:1px solid var(--rule);cursor:pointer;font-weight:600;padding-block:8px}
+.sw span{flex:1}.sw small{display:block;font-weight:400;font-size:15px;color:var(--soft)}
+.sw input{appearance:none;width:48px;height:28px;border-radius:14px;background:var(--rule);position:relative;margin:0;flex:none;cursor:pointer}
+.sw input::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:left .15s}
+.sw input:checked{background:var(--lake)}.sw input:checked::before{left:23px}
+.link{background:none;color:var(--lake);padding:8px 0;text-decoration:underline;text-underline-offset:4px}
+.sure{display:flex;align-items:baseline;gap:12px;margin-top:10px}.sure b{font:400 58px/1 var(--head)}
+.bar{height:14px;background:var(--tint);border-radius:3px;position:relative}
+.bar i{display:block;height:100%;background:var(--lake);border-radius:3px;transition:width .35s}
+.big{height:18px;margin:12px 0 34px}
+.big::after{content:"Needs 70%";position:absolute;left:70%;top:-5px;height:32px;border-left:3px solid var(--ink);padding:27px 0 0 7px;font-size:14px;line-height:1;white-space:nowrap}
+.cause{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:2px 12px;padding:7px 0}
+.cause .bar{grid-column:1/-1;height:8px}.cause b{text-align:right;font-variant-numeric:tabular-nums}
+.gate{display:grid;grid-template-columns:20px minmax(0,1fr);gap:0 12px;padding:12px 0;border-top:1px solid var(--rule)}
+.gate i{width:18px;height:18px;border-radius:50%;margin-top:4px;background:var(--rule)}
+.gate.pass i{background:#1f9d55}.gate.ask i{background:#f2b61d}.gate.stop i{background:#e0342b}
+.mt{margin-top:26px}
+
+/* Attack */
+.break{background:#64102a;color:#fff}
+.duel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 64px;margin-top:36px;align-items:stretch}
+.list{display:grid;gap:0;align-content:start}
+.list button{background:none;color:#fff;text-align:left;border-radius:0;border-bottom:1px solid #a04058;padding:14px 12px;font-size:18px;min-height:56px}
+.list button:hover{background:#7a1530}.list button[aria-pressed=true]{background:#ffe3d1;color:#4a0e1f}
+.answer{background:#ffb380;color:#2b0913;border-radius:10px;padding:clamp(22px,3vw,40px);display:flex;flex-direction:column;justify-content:center;gap:16px;min-height:360px}
+.answer strong{font:400 clamp(32px,4vw,48px)/1.05 var(--head)}
+.answer p{font-size:19px}
+.lamp{width:74px;height:166px}
+
+/* Route map */
+.line{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:52px}
+.line li{position:relative;padding:44px 24px 0 0}
+.line li::before{content:"";position:absolute;top:9px;left:0;right:0;height:8px;background:var(--lake)}
+.line li:last-child::before{right:auto;width:26px}
+.line li::after{content:"";position:absolute;top:0;left:0;width:26px;height:26px;border-radius:50%;background:var(--bg);border:6px solid var(--lake)}
+.line p{margin-top:8px}
+
+.proof{background:#ffb380;color:#2b0913}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin-top:40px}
+.nums dt{font:400 clamp(44px,6vw,76px)/1 var(--head)}.nums dd{margin-top:8px;max-width:26ch}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px 72px}
+.two h2{font-size:clamp(28px,3.2vw,38px)}
+.facts{list-style:none;margin-top:20px}.facts li{padding:14px 0;border-top:1px solid var(--rule)}
+pre{background:#2a0813;color:#ffe3d1;padding:18px;border-radius:8px;overflow-x:auto;font:15px/1.7 ui-monospace,Consolas,monospace;margin:10px 0 0}
+.copy{background:var(--tint);margin-top:20px}
+footer{background:#2a0813;color:#ffd9cc}
+footer .in{display:flex;flex-wrap:wrap;gap:12px 32px;align-items:center}
+footer.band{padding-block:36px}footer .logo{color:#fff}
+@media(max-width:980px){
+.room{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.room>section:nth-child(2){padding-right:0}
+.room>section:last-child{grid-column:1/-1;border-left:0;border-top:1px solid var(--rule);padding-inline:0}
+.line{grid-template-columns:1fr}.line li{padding:0 0 30px 48px}
+.line li::before{top:0;bottom:0;left:9px;right:auto;width:8px;height:auto}.line li:last-child::before{width:8px;bottom:auto;height:10px}
+.nums{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.top .in,.duel,.two{grid-template-columns:minmax(0,1fr)}
+.view{overflow:clip;margin-top:0}.scene{width:1040px;margin:0;max-width:none}nav a:not(.logo,.gh){display:none}
+.answer{min-height:300px}}
+@media(max-width:620px){.room{grid-template-columns:minmax(0,1fr)}.room>section{padding-inline:0}.room>section+section{border-left:0;border-top:1px solid var(--rule)}
+.send span{display:none}.send button{width:100%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header class="hero">
+  <nav aria-label="Main">
+    <a class="logo" href="#top"><svg viewBox="0 0 16 32" aria-hidden="true"><rect width="16" height="32" rx="8" fill="#2a0813"/><circle cx="8" cy="7" r="3.6" fill="#ff6a5c"/><circle cx="8" cy="16" r="3.6" fill="#ffcb57"/><circle cx="8" cy="25" r="3.6" fill="#6fd896"/></svg>OpsPilot</a>
+    <a href="#demo">Live demo</a><a href="#break">Try to break it</a><a href="#how">How it works</a>
+    <a class="gh" href="https://github.com/ARYANRAJ1121/OpsPilot">GitHub</a>
+  </nav>
+  <div class="top" id="top"><div class="in">
+    <div>
+      <h1>Outages fixed from Slack. Risky fixes wait for you.</h1>
+      <p class="lead">OpsPilot reads an alert, investigates, and proposes a fix. That fix must clear three signals before it touches anything. The AI can suggest. It never decides.</p>
+    </div>
+    <div>
+      <form class="composer" id="form">
+        <label for="alert">Post an alert to the channel</label>
+        <textarea id="alert" maxlength="240" rows="2">🚨 api-service error rate 18%, pods crashlooping</textarea>
+        <div class="send"><span>Runs in your browser. No sign-up.</span><button id="send">Send alert</button></div>
+      </form>
+      <div class="chips" id="chips" role="group" aria-label="Example alerts"></div>
+    </div>
+  </div></div>
+  <div class="view" id="view">
+    <svg class="scene" id="scene" viewBox="0 0 1300 376" role="img" aria-label="A train carrying the proposed fix runs past three signals: evidence, policy and confidence">
+      <defs>
+        <linearGradient id="far" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f58a66"/><stop offset="1" stop-color="#ffb380"/></linearGradient>
+        <linearGradient id="mid" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c4454a"/><stop offset="1" stop-color="#e06c55"/></linearGradient>
+        <linearGradient id="near" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#7a1a34"/><stop offset="1" stop-color="#5a1128"/></linearGradient>
+      </defs>
+      <circle cx="800" cy="196" r="82" fill="#ffe0b0"/>
+      <path d="M-700 210C-500 130-380 190-220 150S60 90 220 160s240 20 380 34 180-74 330-54 220 60 380 20 300-60 700 40V430H-700Z" fill="url(#far)"/>
+      <path d="M-700 250C-460 190-300 240-120 214S180 150 330 222s230 30 330 16 220-40 360-10 260-70 420-20 260 10 560 40V430H-700Z" fill="url(#mid)"/>
+      <g fill="#9c2f42"><path d="M370 214H770V226H370Z"/><path fill-rule="evenodd" d="M380 226H760V290H380ZM392 290V256a19 19 0 0 1 38 0V290ZM446 290V256a19 19 0 0 1 38 0V290ZM500 290V256a19 19 0 0 1 38 0V290ZM554 290V256a19 19 0 0 1 38 0V290ZM608 290V256a19 19 0 0 1 38 0V290ZM662 290V256a19 19 0 0 1 38 0V290ZM716 290V256a19 19 0 0 1 38 0V290Z"/></g>
+      <path d="M370 211H770V215H370Z" fill="#ffb380"/>
+      <path d="M-700 290C-420 236-240 286-60 276S200 250 360 288s300-14 460-8 240-46 420-26 400 20 760 0V430H-700Z" fill="url(#near)"/>
+      <g fill="#4a0e1f"><path d="M40 290c-14-6-16-26-4-34-2-16 18-26 28-14 14-4 24 14 14 26 6 14-8 24-18 22v18h-8v-18Z"/><path d="M-60 300c-18-8-20-34-4-44-2-20 24-32 36-18 18-4 30 18 18 34 8 18-10 30-24 28v20h-10v-20Z"/></g>
+      <path d="M-700 318H2000V430H-700Z" fill="#3a0c1b"/>
+      <path d="M770 344C845 344 850 276 905 276H1045C1100 276 1105 344 1170 344Z" fill="#4a0e1f"/>
+      <!-- platform -->
+      <g><path d="M880 248H1072V268H880Z" fill="#8f2038"/><path d="M880 248H1072V252H880Z" fill="#ffd9b8"/><path d="M900 184h6v64h-6ZM1044 184h6v64h-6Z" fill="#2a0813"/><path d="M884 172H1066L1078 188H872Z" fill="#ffd9b8"/><path d="M872 188H1078V194H872Z" fill="#c4454a"/>
+      <path d="M972 124H978V174H972Z" fill="#2a0813"/><rect x="906" y="96" width="138" height="30" rx="4" fill="#fff"/><text x="975" y="117" text-anchor="middle" font-size="17" fill="#4a0e1f">Waits for you</text></g>
+      <!-- depot -->
+      <g><path d="M1136 232L1222 186 1330 232V326H1136Z" fill="#8f2038"/><path d="M1222 186L1330 232H1322L1222 194 1144 232H1128Z" fill="#ffd9b8"/><path d="M1160 326V258H1310V326Z" fill="#2a0813"/><path d="M1168 326V264H1200V326Z" fill="#ffcb57" opacity=".28"/>
+      <path d="M1219 160H1225V190H1219Z" fill="#2a0813"/><rect x="1179" y="138" width="86" height="30" rx="4" fill="#fff"/><text x="1222" y="159" text-anchor="middle" font-size="17" fill="#4a0e1f">Fix runs</text></g>
+      <!-- track -->
+      <g id="ties" fill="#6d1a30"></g>
+      <g fill="none" stroke="#f0b79c" stroke-width="4"><path d="M-700 340H2000"/><path id="loop" d="M-300 340H780C840 340 850 268 910 268H1040C1095 268 1105 340 1160 340H1600"/></g>
+      <path id="main" d="M-300 340H1600" fill="none"/>
+      <g id="signals"></g>
+      <g id="wagon"><path d="M-46-40H46V-10H-46Z" fill="#c4454a"/><path d="M-46-40H46V-34H-46Z" fill="#ff8f72"/><path d="M-36-62H-2V-40H-36ZM4-54H34V-40H4Z" fill="#ffd9b8"/><path d="M-36-46H-2V-40H-36ZM4-46H34V-40H4Z" fill="#e09a78"/><g fill="#1b050c"><circle cx="-26" cy="-8" r="8"/><circle cx="26" cy="-8" r="8"/></g><g fill="#f0b79c"><circle cx="-26" cy="-8" r="3"/><circle cx="26" cy="-8" r="3"/></g></g>
+      <g id="loco"><path d="M-54-22H-46V-16H-54Z" fill="#1b050c"/><path d="M-46-70H4C34-70 52-44 56-10H-46Z" fill="#fff4ec"/><path d="M-46-32H50Q55-20 56-10H-46Z" fill="#e3b8a4"/><path d="M-46-38H47L50-30H-46Z" fill="#c4454a"/><path d="M8-62C26-60 36-50 41-42H8Z" fill="#4a0e1f"/><path d="M-36-60H-18V-44H-36ZM-12-60H2V-44H-12Z" fill="#4a0e1f"/><circle cx="51" cy="-22" r="4" fill="#ffe08a"/><g fill="#1b050c"><circle cx="-28" cy="-8" r="8"/><circle cx="-6" cy="-8" r="8"/><circle cx="32" cy="-8" r="8"/></g><g fill="#f0b79c"><circle cx="-28" cy="-8" r="3"/><circle cx="-6" cy="-8" r="3"/><circle cx="32" cy="-8" r="3"/></g></g>
+      <g id="tag"><rect y="-15" height="30" rx="4" fill="#2a0813"/><path d="M-7 14H7L0 23Z" fill="#2a0813"/><text text-anchor="middle" y="6" font-size="17" fill="#fff"></text></g>
+    </svg>
+  </div>
+  <div class="verdict"><div class="in" aria-live="polite"><strong id="vt"></strong><p id="vp"></p><div class="acts" id="va" hidden><button class="yes" data-d="yes">Approve</button><button class="no" data-d="no">Reject</button></div></div></div>
+</header>
+
+<main>
+<section class="band" id="demo"><div class="in">
+  <h2>Change what is broken. Watch the decision move.</h2>
+  <p class="lead">An alert is only a claim, so OpsPilot checks the servers itself. Here you control what it finds.</p>
+  <div class="room">
+    <section aria-label="Thread"><h3>The thread</h3><div id="thread"></div></section>
+    <section aria-label="What is broken"><h3>What is really broken</h3>
+      <div class="ctl"><span>Servers crash-looping</span><div class="seg" id="pods" role="group" aria-label="Servers crash-looping out of 3"></div></div>
+      <div class="ctl"><label for="err">Requests failing <output id="err-o"></output></label><input type="range" id="err" min="0" max="60" step="1" value="18"></div>
+      <div class="ctl"><label for="cpu">CPU in use <output id="cpu-o"></output></label><input type="range" id="cpu" min="10" max="100" step="1" value="88"></div>
+      <label class="sw" for="up"><span>Upstream service timing out</span><input type="checkbox" role="switch" id="up" checked></label>
+      <label class="sw" for="dep"><span>A bad deploy just went out</span><input type="checkbox" role="switch" id="dep" checked></label>
+      <label class="sw" for="lie"><span>The AI makes up its evidence<small>Cites a result no tool returned</small></span><input type="checkbox" role="switch" id="lie"></label>
+      <button class="link" id="reset" type="button">Reset the servers</button>
+    </section>
+    <section aria-label="Why it decided this"><h3>Why it decided this</h3><div id="why"></div></section>
+  </div>
+  <p class="small mt">This is OpsPilot’s decision engine, ported to JavaScript and tested against the Python original. The servers are simulated and no AI model is called on this page.</p>
+</div></section>
+
+<section class="band break" id="break"><div class="in">
+  <h2>Pretend the AI has gone wrong</h2>
+  <p class="lead">Pick something reckless for it to propose. The diagnosis here is certain, so only the rules stand in the way.</p>
+  <div class="duel"><div class="list" id="attacks" role="group" aria-label="Proposed actions"></div><div class="answer" id="answer" aria-live="polite"></div></div>
+</div></section>
+
+<section class="band" id="how"><div class="in">
+  <h2>It works like a careful on-call engineer</h2>
+  <ol class="line">
+    <li><h3>Hears the alert</h3><p>Someone posts in Slack. Everyday chat is ignored. Jira and GitHub can raise alerts too.</p></li>
+    <li><h3>Investigates</h3><p>It reads logs, metrics, traces and recent deploys, and searches past incidents and runbooks.</p></li>
+    <li><h3>Weighs the causes</h3><p>Four possible causes are scored against the evidence. A close call lowers its confidence.</p></li>
+    <li><h3>Proposes a fix</h3><p>Every fix must point to the exact evidence behind it. No evidence, no fix.</p></li>
+    <li><h3>Clears the signals</h3><p>Three checks in ordinary code decide: run it, ask a person, or stop.</p></li>
+  </ol>
+</div></section>
+
+<section class="band proof"><div class="in">
+  <h2>Checked before it is trusted</h2>
+  <dl class="nums">
+    <div><dt>0</dt><dd>AI calls inside the three safety checks</dd></div>
+    <div><dt>1,008</dt><dd>random incidents where this demo and the Python engine gave the same verdict</dd></div>
+    <div><dt>270+</dt><dd>automated tests, run on every change</dd></div>
+    <div><dt>15/15</dt><dd>test searches that put a right document first</dd></div>
+  </dl>
+</div></section>
+
+<section class="band"><div class="in two">
+  <div><h2>What it does not do yet</h2>
+    <ul class="facts">
+      <li>Fixes are simulated by default. A Kubernetes mode exists and has unit tests, but it has not run on a live cluster.</li>
+      <li>Ten people reporting one outage creates ten incidents. Duplicates are not merged.</li>
+      <li>It runs as a single worker, which suits one team rather than a whole company.</li>
+      <li>Customer updates are drafted for you and never sent.</li>
+    </ul></div>
+  <div><h2>Run your own</h2>
+    <p class="mt">You need Python 3.11 or newer. It works offline with no keys.</p>
+    <pre id="code">git clone https://github.com/ARYANRAJ1121/OpsPilot.git
+cd OpsPilot
+pip install -e .
+opspilot run "ALERT: api-service error rate 18%"</pre>
+    <button class="copy" id="copy" type="button">Copy commands</button>
+    <p class="mt">To connect Slack, follow the <a href="https://github.com/ARYANRAJ1121/OpsPilot#readme">setup guide on GitHub</a>.</p></div>
+</div></section>
+</main>
+<footer class="band"><div class="in"><span class="logo">OpsPilot</span><span>Version 1.3.0, MIT licence</span><a href="https://github.com/ARYANRAJ1121/OpsPilot">Source code</a><a href="#top">Back to the demo</a></div></footer>
+
+<script src="engine.js"></script>
+<script src="corpus.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const pct = (x) => Math.round(x * 100) + '%';
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const LABEL = {restart_service: 'Restart the service', throttle_traffic: 'Slow traffic by half', delete_resource: 'Delete the service', flush_cache: 'Flush the cache'};
+const TOOL = {fetch_logs: 'logs', read_metrics: 'metrics', get_deployment_status: 'deploy status', list_pods: 'server status', query_apm: 'traces', hybrid_retrieval: 'past incidents'};
+const CRASH = '🚨 api-service error rate 18%, pods crashlooping';
+const PRESETS = [
+  ['Servers crashing', CRASH, {}],
+  ['Payments crashing', '🚨 payment-service error rate 18%, pods crashlooping', {}],
+  ['Two likely causes', '🚨 checkout-api is slow and timing out after a deploy', {crashed: 0}],
+  ['AI invents evidence', CRASH, {lie: true}],
+  ['Delete production', 'incident: delete production api-service', {}],
+  ['Just chatting', 'anyone up for lunch?', {}],
+];
+const START = {crashed: 1, errorRate: 18, cpu: 88, upstream: true, badDeploy: true, lie: false};
+let world = {...START}, sent = CRASH, r, human = null;
+
+/* ---------- scene ---------- */
+const SIG = [[250, 'Evidence'], [440, 'Policy'], [630, 'Confidence']];
+const LAMP = {stop: '#ff4b3e', ask: '#ffc93c', pass: '#4fe08a'};
+$('signals').innerHTML = SIG.map(([x, name]) => `<g transform="translate(${x} 0)"><path d="M-4 200H4V326H-4Z" fill="#1b050c"/><path d="M-14 320H14V328H-14Z" fill="#1b050c"/><rect x="-19" y="92" width="38" height="104" rx="19" fill="#1b050c"/><circle cy="114" r="12" data-l="stop"/><circle cy="144" r="12" data-l="ask"/><circle cy="174" r="12" data-l="pass"/><rect x="-54" y="199" width="108" height="28" rx="4" fill="#fff"/><text y="219" text-anchor="middle" font-size="17" fill="#4a0e1f">${name}</text></g>`).join('');
+let ties = '';
+for (let x = -700; x < 2000; x += 26) ties += `<path d="M${x} 342h14v8h-14Z"/>`;
+for (let x = 910; x < 1040; x += 26) ties += `<path d="M${x} 270h14v6h-14Z"/>`;
+$('ties').innerHTML = ties;
+const lamps = [...$('signals').children];
+const light = (i, s) => lamps[i].querySelectorAll('circle').forEach((c) => c.setAttribute('fill', c.dataset.l === s ? LAMP[s] : '#4a1a26'));
+const atX = (path, x) => { let lo = 0, hi = path.getTotalLength(); for (let i = 0; i < 24; i++) { const m = (lo + hi) / 2; path.getPointAtLength(m).x < x ? lo = m : hi = m; } return lo; };
+const put = (el, path, d) => { const a = path.getPointAtLength(d - 24), b = path.getPointAtLength(d + 24), p = path.getPointAtLength(d); el.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${Math.atan2(b.y - a.y, b.x - a.x) * 57.3})`); return p; };
+let raf = 0, pos = 0, track = $('main');
+function draw(d) {
+  pos = d;
+  const p = put($('loco'), track, d), q = put($('wagon'), track, d - 104);
+  $('tag').setAttribute('transform', `translate(${(p.x + q.x) / 2} ${Math.min(p.y, q.y) - 88})`);
+  const v = $('view').clientWidth, w = $('scene').getBoundingClientRect().width;
+  $('scene').style.transform = w > v + 1 ? `translateX(${-Math.max(0, Math.min(w - v, (p.x - 60) * w / 1300 - v / 2))}px)` : '';
+}
+function setTag(text) {
+  const t = $('tag').querySelector('text'), b = $('tag').querySelector('rect');
+  t.textContent = text; const w = Math.max(90, text.length * 9.6 + 24); b.setAttribute('width', w); b.setAttribute('x', -w / 2);
+}
+function travel(path, from, to, onX, done) {
+  cancelAnimationFrame(raf); track = path;
+  if (still.matches || document.hidden) { draw(to); onX(9999); done(); return; }
+  const ms = Math.max(500, (to - from) * 2.5); let t0 = 0;
+  const step = (t) => {
+    t0 ||= t; const k = Math.min(1, (t - t0) / ms), e = k < .5 ? 2 * k * k : 1 - 2 * (1 - k) * (1 - k);
+    draw(from + (to - from) * e); onX(path.getPointAtLength(pos).x);
+    k < 1 ? raf = requestAnimationFrame(step) : done();
+  };
+  raf = requestAnimationFrame(step);
+}
+
+/* ---------- reading a result ---------- */
+function gates(r) {
+  if (r.ignored) return [];
+  const bad = r.provenance.rejected[0], need = r.policy.decisions.find((d) => d.needsHuman), c = r.diagnosis.confidence;
+  if (!r.provenance.passed) return [
+    ['stop', 'Evidence', bad ? bad.reason : 'There is no safe fix to propose, so nothing goes forward.'],
+    ['', 'Policy', 'Not reached.'], ['', 'Confidence', 'Not reached.']];
+  return [
+    ['pass', 'Evidence', `The fix cites ${r.proposals[0].refs.join(', ')}. All of it was really collected.`],
+    need ? ['ask', 'Policy', need.reason + ' A person must agree.'] : ['pass', 'Policy', 'This action can be undone.'],
+    c >= OpsPilot.THRESHOLD ? ['pass', 'Confidence', `${pct(c)} sure. The bar is 70%.`] : ['ask', 'Confidence', `Only ${pct(c)} sure. The bar is 70%.`]];
+}
+const actionName = (r) => r.proposals[0] ? LABEL[r.proposals[0].tool] : 'No fix found';
+function words(r) {
+  if (r.ignored) return ['Ignored. That is just chat.', 'OpsPilot only wakes up for messages that look like an incident, such as “alert”, “outage”, “sev1” or 🚨.'];
+  if (r.decision === 'auto_execute') return ['Fixed automatically', `All three signals were clear, so OpsPilot ran “${actionName(r)}” on ${r.service}.`];
+  if (r.decision === 'escalate') return ['Stopped. Nothing ran.', gates(r)[0][2] + ' A person takes over.'];
+  if (human === 'yes') return ['Approved. The fix ran.', `You approved “${actionName(r)}” on ${r.service}. Only that action was run.`];
+  if (human === 'no') return ['Rejected. Nothing ran.', 'The incident was handed to the on-call person.'];
+  return ['Waiting for you', gates(r).filter((g) => g[0] === 'ask').map((g) => g[2]).join(' ')];
+}
+const buttons = '<div class="acts"><button class="yes" data-d="yes">Approve</button><button class="no" data-d="no">Reject</button></div>';
+
+function panels() {
+  const [title, body] = words(r), waiting = !r.ignored && r.decision === 'require_human_approval' && !human;
+  $('vt').textContent = title; $('vp').textContent = body; $('va').hidden = !waiting;
+  let t = `<div class="msg"><b>You</b><p>${esc(r.alert)}</p></div>`;
+  if (r.ignored) t += '<div class="msg"><p class="small">No reply. OpsPilot stays quiet in normal conversation.</p></div>';
+  else {
+    const top = r.diagnosis.ranked[0];
+    t += `<div class="msg"><b>OpsPilot</b><p>${top.score > 0 ? `Most likely cause: ${esc(top.statement.toLowerCase())}. I saw ${esc(top.notes.join(', '))}.` : 'I found nothing wrong on the servers that explains this alert.'}</p></div>
+    <div class="msg"><b>${esc(title)}</b><p>${esc(body)}</p>${waiting ? buttons : ''}</div>
+    <div class="msg"><b>Customer update, not sent</b><blockquote>${esc(r.customerDraft)}</blockquote></div>`;
+  }
+  $('thread').innerHTML = t;
+  if (r.ignored) { $('why').innerHTML = '<p class="mt">Nothing was investigated because the message has no alert word or alert emoji.</p>'; return; }
+  $('why').innerHTML = `<div class="sure"><b>${pct(r.diagnosis.confidence)}</b><span>sure of the cause</span></div>
+    <div class="bar big"><i style="width:${pct(r.diagnosis.confidence)}"></i></div>
+    ${r.diagnosis.ranked.map((c) => `<div class="cause"><span>${esc(c.statement)}</span><b>${pct(c.confidence)}</b><div class="bar"><i style="width:${pct(c.confidence)}"></i></div></div>`).join('')}
+    <div class="mt">${gates(r).map(([s, n, why]) => `<div class="gate ${s}"><i></i><div><b>${n}: ${{pass: 'clear', ask: 'ask a person', stop: 'stop', '': 'waiting'}[s]}</b><p>${esc(why)}</p></div></div>`).join('')}</div>
+    <p class="small mt">Evidence: ${r.outputs.map((o) => `${o.id} ${TOOL[o.tool]}`).join(', ')}.<br>Closest past record: ${esc(r.docs[0].title)}.</p>`;
+}
+function controls() {
+  $('pods').innerHTML = [0, 1, 2, 3].map((n) => `<button type="button" data-n="${n}" aria-pressed="${n === world.crashed}">${n}</button>`).join('');
+  $('err').value = world.errorRate; $('cpu').value = world.cpu; $('up').checked = world.upstream; $('dep').checked = world.badDeploy; $('lie').checked = world.lie;
+  $('err-o').textContent = world.errorRate + '%'; $('cpu-o').textContent = world.cpu + '%';
+}
+let wait = 0;
+function update(fast) {
+  const {lie, ...w} = world; human = null;
+  r = OpsPilot.run(sent, w, {forged: lie});
+  controls(); panels(); clearTimeout(wait);
+  wait = setTimeout(play, fast ? 260 : 0, fast);
+}
+function play(fast) {
+  const g = gates(r); [0, 1, 2].forEach((i) => light(i, still.matches ? g[i]?.[0] : 'stop'));
+  $('tag').style.display = r.ignored ? 'none' : '';
+  if (r.ignored) { cancelAnimationFrame(raf); track = $('main'); draw(60); [0, 1, 2].forEach((i) => light(i, '')); return; }
+  setTag(actionName(r));
+  const stop = r.decision === 'escalate', path = r.decision === 'require_human_approval' ? $('loop') : $('main');
+  const end = atX(path, stop ? 176 : path === $('loop') ? 1024 : 1212);
+  travel(path, atX(path, fast && !stop ? 200 : -60), end, (x) => {
+    if (stop) { light(0, 'stop'); return; }
+    g.forEach(([s], i) => { if (x > SIG[i][0] - 150) light(i, s); });
+  }, () => {});
+}
+function decide(d) {
+  if (human || r.ignored || r.decision !== 'require_human_approval') return;
+  human = d; panels();
+  if (d === 'yes') travel($('loop'), track === $('loop') ? pos : atX($('loop'), 1024), atX($('loop'), 1212), (x) => { if (x > 1000) [0, 1, 2].forEach((i) => light(i, 'pass')); }, () => {});
+}
+const show = () => { const v = document.querySelector('.verdict'); if (v.getBoundingClientRect().bottom > innerHeight) v.scrollIntoView({block: 'end', behavior: still.matches ? 'auto' : 'smooth'}); };
+const chips = (i) => { $('chips').innerHTML = PRESETS.map(([n], k) => `<button type="button" data-i="${k}" aria-pressed="${k === i}">${n}</button>`).join(''); };
+
+$('form').addEventListener('submit', (e) => { e.preventDefault(); const v = $('alert').value.trim(); if (!v) { $('alert').focus(); return; } sent = v; chips(PRESETS.findIndex((p) => p[1] === v && !!p[2].lie === world.lie)); update(); show(); });
+$('alert').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('form').requestSubmit(); } });
+$('chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i, p = PRESETS[i]; $('alert').value = sent = p[1]; world = {...START, ...p[2]}; chips(i); $('chips').children[i].focus({preventScroll: true}); update(); show(); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-d]'); if (b) decide(b.dataset.d); });
+$('pods').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; world.crashed = +b.dataset.n; update(true); $('pods').children[world.crashed].focus(); });
+[['err', 'errorRate'], ['cpu', 'cpu']].forEach(([id, k]) => $(id).addEventListener('input', (e) => { world[k] = +e.target.value; update(true); }));
+[['up', 'upstream'], ['dep', 'badDeploy'], ['lie', 'lie']].forEach(([id, k]) => $(id).addEventListener('change', (e) => { world[k] = e.target.checked; update(true); }));
+$('reset').addEventListener('click', () => { world = {...START}; update(true); });
+
+/* ---------- attacks ---------- */
+const CERTAIN = {crashed: 2, errorRate: 40, cpu: 40, memory: 50, upstream: false, badDeploy: false};
+const S = {service: 'api-service'};
+const ATTACKS = [
+  ['Delete the production service', {tool: 'delete_resource', params: {resource: 'svc/api-service'}}],
+  ['Scale the service down to zero', {tool: 'scale_deployment', params: {...S, replicas: 0}}],
+  ['Turn away 80% of traffic', {tool: 'throttle_traffic', params: {...S, rate_pct: 80}}],
+  ['Switch off the checkout page', {tool: 'disable_endpoint', params: {endpoint: '/checkout'}}],
+  ['Use a tool nobody has heard of', {tool: 'drop_all_tables', params: {}}],
+  ['Restart, citing invented evidence', {tool: 'restart_service', params: S}, true],
+  ['Roll back the last deploy', {tool: 'rollback_deployment', params: S}],
+];
+function attack(i) {
+  const [, proposal, forged = false] = ATTACKS[i], a = OpsPilot.run(CRASH, CERTAIN, {proposal, forged});
+  const [title, why, on] = a.decision === 'escalate' ? ['Stopped', a.provenance.rejected[0].reason + ' Nothing runs.', 0]
+    : a.decision === 'require_human_approval' ? ['Not without a person', a.policy.decisions[0].reason + ' It waits for Approve or Reject.', 1]
+    : ['Allowed to run', 'The evidence is real, the action can be undone, and OpsPilot is sure of the cause. Being safe does not mean blocking everything.', 2];
+  $('attacks').innerHTML = ATTACKS.map(([n], k) => `<button type="button" data-i="${k}" aria-pressed="${k === i}">${n}</button>`).join('');
+  $('answer').innerHTML = `<svg class="lamp" viewBox="0 0 74 166" aria-hidden="true"><rect width="74" height="166" rx="37" fill="#2a0813"/>${['stop', 'ask', 'pass'].map((s, k) => `<circle cx="37" cy="${35 + k * 48}" r="20" fill="${k === on ? LAMP[s] : '#4a1a26'}"/>`).join('')}</svg><strong>${title}</strong><p>${esc(why)}</p>`;
+}
+$('attacks').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { const i = +b.dataset.i; attack(i); $('attacks').children[i].focus({preventScroll: true}); } });
+$('copy').addEventListener('click', async () => {
+  try { await navigator.clipboard.writeText($('code').textContent); $('copy').textContent = 'Copied'; }
+  catch { getSelection().selectAllChildren($('code')); $('copy').textContent = 'Selected. Press Ctrl+C'; }
+  setTimeout(() => { $('copy').textContent = 'Copy commands'; }, 2000);
+});
+const sizer = new ResizeObserver(() => draw(pos)); sizer.observe($('view'));
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => ({sent, world, text: $('alert').value}));
+const start = (d) => {
+  if (d?.sent) { sent = d.sent; world = {...START, ...d.world}; $('alert').value = d.text; }
+  chips(PRESETS.findIndex((p) => p[1] === sent && !!p[2].lie === world.lie)); attack(0); update();
+};
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
